@@ -66,3 +66,5 @@ bash scripts/run_stage3_handoff.sh
 ```
 
 The runner keeps restartable per-case checkpoints under `runs/stage3-handoff/` and writes `RESULTS.md` after all three stages validate.
+
+[Measured live handoff results](STAGE3_HANDOFF.md)
