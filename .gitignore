@@ -21,3 +21,6 @@ runs/summary.json.tmp
 tools/lb2_worker/target/
 .DS_Store
 *.log
+
+# Full-scale Stage 3 local execution records
+runs/stage3-full/

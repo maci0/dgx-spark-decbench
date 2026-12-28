@@ -1,0 +1,68 @@
+"""Summarize finished full-scale Stage 3 records."""
+
+import json
+import sys
+from collections import Counter
+from pathlib import Path
+
+
+def summarize(directory: Path, label: str) -> dict:
+    shards = list(directory.glob(f"{label}-*.jsonl"))
+    rows = [json.loads(line) for shard in shards for line in shard.read_text().splitlines()]
+    metrics = {}
+    baseline = sum(row["wall_seconds"] for row in rows if row["arm"] == "kuna")
+    for arm in ("kuna", "assembly+llm", "kuna+llm"):
+        selected = [row for row in rows if row["arm"] == arm]
+        cases = {(row["fixture"], row["optimization"]) for row in selected}
+        if len(cases) != 250 or len(shards) != 32:
+            raise ValueError(f"{label} {arm}: expected 250 cases and 32 completed shards")
+        calls = [row for row in selected if row["round"]]
+        matches = Counter(row["round"] for row in selected if row["status"] == "assembly_match")
+        metrics[arm] = {
+            "cases": len(cases),
+            "assembly_matches": sum(matches.values()),
+            "first_match_by_round": dict(sorted(matches.items())),
+            "model_calls": len(calls),
+            "incomplete_calls": sum(row["status"] == "incomplete_generation" for row in calls),
+            "timed_out_calls": sum(row["status"] == "timeout" for row in calls),
+            "calls_with_usage": sum(row["usage"] is not None for row in calls),
+            "total_tokens": sum((row["usage"] or {}).get("total_tokens", 0) for row in calls),
+            "summed_case_seconds": baseline if arm == "kuna" else (
+                sum(row["wall_seconds"] for row in calls)
+                + (baseline if arm == "kuna+llm" else 0)
+            ),
+        }
+    return metrics
+
+
+def report(results: dict[str, dict]) -> str:
+    lines = [
+        "# Full-scale Stage 3 results",
+        "",
+        "250 benign GCC cases per arm. A match means objdump instruction-text equality.",
+        "",
+        "| Model | Setup | Matches | Round 0 / 1 / 2 / 3 | Calls | Tokens reported | Summed case time |",
+        "|---|---|---:|---:|---:|---:|---:|",
+    ]
+    for label, arms in results.items():
+        for arm, metrics in arms.items():
+            rounds = " / ".join(str(metrics["first_match_by_round"].get(i, 0)) for i in range(4))
+            lines.append(
+                f'| {label} | {arm} | {metrics["assembly_matches"]}/250 | {rounds} | '
+                f'{metrics["model_calls"]:,} | {metrics["total_tokens"]:,} | '
+                f'{metrics["summed_case_seconds"]:,.1f} s |'
+            )
+    lines.extend([
+        "",
+        "Counts by round show the first match per case. Round 0 is the Kuna baseline. "
+        "Summed case time includes concurrent requests. See the JSON summary for timeout "
+        "and token-coverage counts.",
+    ])
+    return "\n".join(lines) + "\n"
+
+
+if __name__ == "__main__":
+    directory = Path(sys.argv[1])
+    results = {label: summarize(directory, label) for label in ("qwen4", "gemma")}
+    (directory / "RESULTS.md").write_text(report(results))
+    print(json.dumps(results, indent=2))

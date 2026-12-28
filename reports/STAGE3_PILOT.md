@@ -39,3 +39,16 @@ Kuna was the cheapest setup. Qwen4 added one match on the first call for `bounde
 For this pilot's exact-assembly objective, start with Kuna and call Qwen4 on mismatches. The added Qwen4 match cost about 150 seconds across the six-case suite. This single run per configuration leaves the incremental match rate and time savings uncertain on a larger or more representative set.
 
 Raw per-round records are available for [Gemma 4](stage3/gemma.jsonl) and [Qwen4](stage3/qwen4.jsonl).
+
+## Full-scale benign follow-up
+
+The full corpus contains 125 generated unsigned C functions across ten arithmetic and control-flow families. Each is compiled at GCC `-O0` and `-O2`, yielding 250 evaluation cases. Cases share family templates, so these are correlated observations. The prompts retain instruction addresses in both model arms. The match metric remains GCC/objdump disassembly-text equality.
+
+The full-scale runner uses three rounds and a 1,536-token cap with the same settings for the assembly-only and Kuna-first arms. It keeps 32 resumable shards per model and defaults to eight concurrent requests per model. Kuna alone matched 66 of 250 cases and all 250 compiled on the first baseline run.
+
+```sh
+python scripts/stage3_pilot.py --full
+bash scripts/run_stage3_full.sh
+```
+
+Set `STAGE3_QWEN_ENDPOINT` and `STAGE3_GEMMA_ENDPOINT` to point to ready OpenAI-compatible endpoints if they differ from the configured Spark addresses. The runner writes per-round records and a validated summary to `runs/stage3-full/`. The summary reports the sum of case latencies. Those times include concurrent work and cannot be interpreted as elapsed sweep time or GPU occupancy.
