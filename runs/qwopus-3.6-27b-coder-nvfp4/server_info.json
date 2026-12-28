@@ -1,0 +1,36 @@
+{
+  "arm_id": "qwopus-3.6-27b-coder-nvfp4",
+  "base_url": "http://192.168.0.212:8011/v1",
+  "served_model_name": "maci0/Qwopus3.6-27B-Coder-abliterated-NVFP4",
+  "max_model_len": 262144,
+  "probed_at": 1798396874.8676162,
+  "models_api_raw": {
+    "id": "maci0/Qwopus3.6-27B-Coder-abliterated-NVFP4",
+    "object": "model",
+    "created": 1798396828,
+    "owned_by": "sglang",
+    "root": "maci0/Qwopus3.6-27B-Coder-abliterated-NVFP4",
+    "parent": null,
+    "max_model_len": 262144
+  },
+  "smoke_test": {
+    "latency_s": 43.204,
+    "prompt_tokens": 90,
+    "completion_tokens": 518,
+    "decode_tok_s": 11.99,
+    "has_reasoning_content": true,
+    "content_preview": "\n\n```c\nint sub_1000(int a, int b) {\n    return a * b + 7;\n}\n```",
+    "tool_calling_ok": true,
+    "tool_call_preview": [
+      {
+        "id": "call_bb031114d21c4ff4b48703b1",
+        "index": 0,
+        "type": "function",
+        "function": {
+          "name": "inspect_binary",
+          "arguments": "{\"tool\": \"file\", \"args\": [\"target.bin\"]}"
+        }
+      }
+    ]
+  }
+}

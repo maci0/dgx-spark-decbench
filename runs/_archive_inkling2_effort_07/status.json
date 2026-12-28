@@ -1,0 +1,17 @@
+{
+  "arm_id": "inkling-2-mini-nvfp4",
+  "state": "running",
+  "concurrency": 4,
+  "completed": 14,
+  "total": 250,
+  "active_tasks": [
+    "014__bin_014.elf__0xea2e",
+    "015__bin_015.elf__0xd830",
+    "016__bin_016.elf__0x8008216",
+    "017__bin_016.elf__0x8019258"
+  ],
+  "last_completed_task": "013__bin_013.elf__0x8e30",
+  "run_started_at": 1798344368.2037559,
+  "updated_at": 1798346333.5860767,
+  "pid": 1853134
+}

@@ -1,0 +1,12 @@
+{
+  "arm_id": "nemotron-3.5-lightning-30b-a3b-nvfp4",
+  "state": "completed",
+  "concurrency": 6,
+  "completed": 250,
+  "total": 250,
+  "active_tasks": [],
+  "last_completed_task": null,
+  "run_started_at": 1798385240.287743,
+  "updated_at": 1798385666.4213173,
+  "pid": 817520
+}

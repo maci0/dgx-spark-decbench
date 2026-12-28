@@ -1,0 +1,34 @@
+{
+  "arm_id": "neutrino-2",
+  "base_url": "http://192.168.0.211:8005/v1",
+  "served_model_name": "neutrino-2",
+  "max_model_len": 131072,
+  "probed_at": 1798295071.4133892,
+  "models_api_raw": {
+    "id": "neutrino-2",
+    "object": "model",
+    "owned_by": "fermion-research",
+    "context_window": 131072,
+    "context_length": 131072,
+    "max_model_len": 131072
+  },
+  "smoke_test": {
+    "latency_s": 13.824,
+    "prompt_tokens": 107,
+    "completion_tokens": 696,
+    "decode_tok_s": 50.35,
+    "has_reasoning_content": true,
+    "content_preview": "Assuming the operands are read from `edi` and `esi` and the result is returned in `eax`, it decompiles to:\n\n```c\nint sub_1000(int edi, int esi)\n{\n    return edi * esi + 7;\n}\n```\n\nOr more naturally:\n\n`",
+    "tool_calling_ok": true,
+    "tool_call_preview": [
+      {
+        "id": "call_b77b303069f449e399bd8fbd",
+        "type": "function",
+        "function": {
+          "name": "inspect_binary",
+          "arguments": "{\"args\": [\"target.bin\"], \"tool\": \"file\"}"
+        }
+      }
+    ]
+  }
+}

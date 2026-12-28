@@ -1,0 +1,19 @@
+{
+  "arm_id": "gemma-4-26b-a4b-nvfp4",
+  "state": "running",
+  "concurrency": 6,
+  "completed": 29,
+  "total": 250,
+  "active_tasks": [
+    "029__bin_024.elf__0x8030da4",
+    "030__bin_024.elf__0x8032f58",
+    "031__bin_025.elf__0x800035c",
+    "032__bin_026.elf__0x53d0",
+    "033__bin_027.elf__0x8070",
+    "034__bin_028.elf__0x7110"
+  ],
+  "last_completed_task": "028__bin_024.elf__0x80101b4",
+  "run_started_at": 1798387848.4082956,
+  "updated_at": 1798388596.563419,
+  "pid": 2002665
+}

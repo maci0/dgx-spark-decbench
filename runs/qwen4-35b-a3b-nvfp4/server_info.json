@@ -1,0 +1,36 @@
+{
+  "arm_id": "qwen4-35b-a3b-nvfp4",
+  "base_url": "http://192.168.0.211:8001/v1",
+  "served_model_name": "nvidia/Qwen4-35B-A3B-NVFP4",
+  "max_model_len": 1048576,
+  "probed_at": 1798277643.2790375,
+  "models_api_raw": {
+    "id": "nvidia/Qwen4-35B-A3B-NVFP4",
+    "object": "model",
+    "created": 1798277606,
+    "owned_by": "sglang",
+    "root": "nvidia/Qwen4-35B-A3B-NVFP4",
+    "parent": null,
+    "max_model_len": 1048576
+  },
+  "smoke_test": {
+    "latency_s": 35.198,
+    "prompt_tokens": 104,
+    "completion_tokens": 879,
+    "decode_tok_s": 24.97,
+    "has_reasoning_content": true,
+    "content_preview": "## Decompile\n\n```\n0x1000:  mov  eax, edi    ; eax = (int32_t)arg1   \u2014 low 32 bits of x\n0x1002:  imul eax, esi    ; eax = eax * (int32_t)arg2   (signed 32\u00d732\u219232)\n0x1005:  add  eax, 7      ; eax += 7\n0x",
+    "tool_calling_ok": true,
+    "tool_call_preview": [
+      {
+        "id": "call_873b8fd4157d4f0b837957d7",
+        "index": 0,
+        "type": "function",
+        "function": {
+          "name": "inspect_binary",
+          "arguments": "{\"tool\": \"file\", \"args\": [\"target.bin\"]}"
+        }
+      }
+    ]
+  }
+}

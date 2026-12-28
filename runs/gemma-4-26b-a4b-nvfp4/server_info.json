@@ -1,0 +1,36 @@
+{
+  "arm_id": "gemma-4-26b-a4b-nvfp4",
+  "base_url": "http://192.168.0.212:8010/v1",
+  "served_model_name": "nvidia/Gemma-4-26B-A4B-NVFP4",
+  "max_model_len": 262144,
+  "probed_at": 1798390046.5781906,
+  "models_api_raw": {
+    "id": "nvidia/Gemma-4-26B-A4B-NVFP4",
+    "object": "model",
+    "created": 1798390036,
+    "owned_by": "sglang",
+    "root": "nvidia/Gemma-4-26B-A4B-NVFP4",
+    "parent": null,
+    "max_model_len": 262144
+  },
+  "smoke_test": {
+    "latency_s": 8.937,
+    "prompt_tokens": 90,
+    "completion_tokens": 310,
+    "decode_tok_s": 34.69,
+    "has_reasoning_content": false,
+    "content_preview": "To decompile this assembly, let's perform a step-by-step analysis of the registers and operations:\n\n### Step-by-Step Analysis:\n1.  **`0x1000: mov eax, edi`**: In the x86-64 calling convention (System ",
+    "tool_calling_ok": true,
+    "tool_call_preview": [
+      {
+        "id": "call_51ad5cf5966b48a88f64a2c8",
+        "index": 0,
+        "type": "function",
+        "function": {
+          "name": "inspect_binary",
+          "arguments": "{\"args\": [\"target.bin\"], \"tool\": \"file\"}"
+        }
+      }
+    ]
+  }
+}

@@ -1,0 +1,1945 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>DecBench 14-Arm DGX Spark Benchmark — Empirical Evaluation & Pareto Analysis</title>
+<meta name="description" content="14-arm empirical DecBench binary decompilation benchmark across dual NVIDIA DGX Spark (GB10 Blackwell SM121) systems: NVFP4, MXFP4, sub-2-bit, looped, and dense models." />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Source+Serif+4:ital,opsz,wght@0,8..60,500;0,8..60,600;0,8..60,700;1,8..60,400&display=swap" rel="stylesheet" />
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+<style>
+  :root {
+    --paper: #fafaf7;
+    --surface: #ffffff;
+    --surface-subtle: #f4f5f2;
+    --border: #e2e6ee;
+    --border-strong: #cbd2df;
+    --ink: #111827;
+    --ink-2: #374151;
+    --muted: #64748b;
+    --cobalt: #1d4ed8;
+    --cobalt-soft: #eff6ff;
+    --emerald: #047857;
+    --emerald-soft: #ecfdf5;
+    --amber: #b45309;
+    --amber-soft: #fffbeb;
+    --crimson: #b91c1c;
+    --crimson-soft: #fef2f2;
+    --indigo: #4338ca;
+    --teal: #0f766e;
+    --serif: 'Source Serif 4', Georgia, 'Times New Roman', serif;
+    --sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    --mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+    --radius: 10px;
+    --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.04);
+    --shadow: 0 4px 14px rgba(15, 23, 42, 0.05), 0 1px 3px rgba(15, 23, 42, 0.04);
+  }
+
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    background: var(--paper);
+    color: var(--ink);
+    font-family: var(--sans);
+    font-size: 14.5px;
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* Top sticky navigation */
+  .topbar {
+    position: sticky;
+    top: 0;
+    z-index: 40;
+    background: rgba(250, 250, 247, 0.92);
+    backdrop-filter: blur(10px);
+    border-bottom: 1px solid var(--border);
+  }
+  .topbar-inner {
+    max-width: 1320px;
+    margin: 0 auto;
+    padding: 11px 24px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    flex-wrap: wrap;
+  }
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    text-decoration: none;
+    color: var(--ink);
+  }
+  .brand-mark {
+    width: 26px;
+    height: 26px;
+    border-radius: 6px;
+    background: var(--ink);
+    color: #fff;
+    display: grid;
+    place-items: center;
+    font-family: var(--serif);
+    font-weight: 700;
+    font-size: 15px;
+    letter-spacing: -0.02em;
+  }
+  .brand-title {
+    font-family: var(--serif);
+    font-weight: 700;
+    font-size: 15.5px;
+    letter-spacing: -0.01em;
+  }
+  .nav-links {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    flex-wrap: wrap;
+  }
+  .nav-links a {
+    text-decoration: none;
+    color: var(--ink-2);
+    font-size: 13px;
+    font-weight: 500;
+    padding: 5px 10px;
+    border-radius: 6px;
+    transition: background 0.15s, color 0.15s;
+  }
+  .nav-links a:hover {
+    background: var(--surface-subtle);
+    color: var(--cobalt);
+  }
+  .status-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 4px 11px;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    font-family: var(--mono);
+    font-size: 11.5px;
+    color: var(--ink-2);
+  }
+  .status-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--emerald);
+  }
+  .status-dot.live { animation: pulse 2s infinite; }
+  @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.3; } }
+
+  /* Layout container */
+  .wrap {
+    max-width: 1320px;
+    margin: 0 auto;
+    padding: 32px 24px 72px;
+  }
+
+  /* Paper-style hero header */
+  .hero {
+    border-bottom: 1px solid var(--border);
+    padding-bottom: 28px;
+    margin-bottom: 28px;
+  }
+  .eyebrow {
+    font-family: var(--mono);
+    font-size: 11.5px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--cobalt);
+    margin-bottom: 10px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .eyebrow span.sep { color: var(--border-strong); }
+  .hero h1 {
+    font-family: var(--serif);
+    font-size: clamp(28px, 3.6vw, 42px);
+    font-weight: 700;
+    line-height: 1.15;
+    letter-spacing: -0.02em;
+    margin: 0 0 14px;
+    color: var(--ink);
+    max-width: 960px;
+  }
+  .hero-lead {
+    font-size: 15.5px;
+    color: var(--ink-2);
+    max-width: 920px;
+    margin: 0 0 18px;
+  }
+  .meta-strip {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .meta-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 4px 10px;
+    font-size: 12px;
+    color: var(--ink-2);
+  }
+  .meta-chip strong {
+    font-family: var(--mono);
+    font-weight: 600;
+    color: var(--ink);
+  }
+
+  /* KPI Grid */
+  .kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 16px;
+    margin-bottom: 24px;
+  }
+  .kpi-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 18px 20px;
+    box-shadow: var(--shadow-sm);
+    position: relative;
+    overflow: hidden;
+  }
+  .kpi-card::before {
+    content: "";
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 3px;
+    background: var(--accent, var(--cobalt));
+  }
+  .kpi-label {
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--muted);
+    margin-bottom: 6px;
+  }
+  .kpi-metric {
+    font-family: var(--mono);
+    font-size: 28px;
+    font-weight: 700;
+    letter-spacing: -0.03em;
+    color: var(--ink);
+    line-height: 1.15;
+  }
+  .kpi-model {
+    font-weight: 600;
+    font-size: 13.5px;
+    color: var(--ink);
+    margin-top: 6px;
+  }
+  .kpi-detail {
+    font-size: 12px;
+    color: var(--muted);
+    margin-top: 3px;
+    font-family: var(--mono);
+  }
+
+  /* Sensitivity control bar */
+  .control-bar {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 14px 20px;
+    margin-bottom: 28px;
+    box-shadow: var(--shadow-sm);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 18px;
+    flex-wrap: wrap;
+  }
+  .control-title {
+    font-size: 12px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--ink-2);
+  }
+  .sliders {
+    display: flex;
+    align-items: center;
+    gap: 22px;
+    flex-wrap: wrap;
+    flex: 1;
+    justify-content: flex-end;
+  }
+  .slider-group {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 12.5px;
+    color: var(--ink-2);
+  }
+  .slider-group input[type="range"] {
+    width: 96px;
+    accent-color: var(--cobalt);
+    cursor: pointer;
+  }
+  .slider-val {
+    font-family: var(--mono);
+    font-weight: 600;
+    color: var(--cobalt);
+    min-width: 48px;
+    text-align: right;
+  }
+  .btn-reset {
+    background: var(--surface-subtle);
+    border: 1px solid var(--border);
+    color: var(--ink-2);
+    font-size: 12px;
+    font-weight: 600;
+    padding: 5px 10px;
+    border-radius: 6px;
+    cursor: pointer;
+  }
+  .btn-reset:hover { border-color: var(--cobalt); color: var(--cobalt); }
+
+  /* Section headings */
+  .section { margin-top: 36px; scroll-margin-top: 72px; }
+  .section-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-bottom: 14px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid var(--border);
+  }
+  .section-head h2 {
+    font-family: var(--serif);
+    font-size: 22px;
+    font-weight: 700;
+    margin: 0;
+    color: var(--ink);
+    letter-spacing: -0.015em;
+  }
+  .section-num {
+    font-family: var(--mono);
+    font-size: 12px;
+    color: var(--cobalt);
+    margin-right: 8px;
+    font-weight: 600;
+  }
+  .section-sub {
+    font-size: 13px;
+    color: var(--muted);
+  }
+
+  /* Figure cards */
+  .grid-2 {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px;
+  }
+  .figure-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 20px 22px 18px;
+    box-shadow: var(--shadow);
+  }
+  .figure-top {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-bottom: 12px;
+  }
+  .figure-title {
+    margin: 0;
+    font-family: var(--serif);
+    font-size: 17px;
+    font-weight: 700;
+    color: var(--ink);
+    line-height: 1.25;
+  }
+  .figure-tag {
+    font-family: var(--mono);
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--cobalt);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    display: block;
+    margin-bottom: 2px;
+  }
+  .figure-caption {
+    margin: 12px 0 0;
+    padding-top: 10px;
+    border-top: 1px solid var(--surface-subtle);
+    font-size: 12.5px;
+    color: var(--ink-2);
+    line-height: 1.5;
+  }
+  .figure-caption strong { color: var(--ink); }
+
+  /* Segmented toggle buttons */
+  .seg-group {
+    display: inline-flex;
+    background: var(--surface-subtle);
+    border: 1px solid var(--border);
+    border-radius: 7px;
+    padding: 2px;
+    gap: 2px;
+  }
+  .seg-btn {
+    border: none;
+    background: transparent;
+    color: var(--ink-2);
+    font-family: var(--sans);
+    font-size: 12px;
+    font-weight: 600;
+    padding: 4px 10px;
+    border-radius: 5px;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .seg-btn.active {
+    background: var(--surface);
+    color: var(--cobalt);
+    box-shadow: var(--shadow-sm);
+  }
+
+  /* Chart canvas containers */
+  .chart-box { position: relative; height: 340px; width: 100%; }
+  .chart-box.tall { height: 420px; }
+  .chart-box.hero-chart { height: 450px; }
+  .chart-box.med { height: 320px; }
+
+  /* Filter pills */
+  .filter-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-bottom: 12px;
+  }
+  .pill-group { display: flex; gap: 6px; flex-wrap: wrap; }
+  .filter-pill {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    color: var(--ink-2);
+    font-size: 12px;
+    font-weight: 600;
+    padding: 5px 11px;
+    border-radius: 999px;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .filter-pill.active {
+    background: var(--ink);
+    color: #fff;
+    border-color: var(--ink);
+  }
+  .filter-pill:hover:not(.active) { border-color: var(--cobalt); color: var(--cobalt); }
+
+  /* Scientific tables */
+  .table-wrap {
+    overflow-x: auto;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: var(--surface);
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 12.5px;
+  }
+  thead th {
+    background: var(--surface-subtle);
+    color: var(--ink-2);
+    font-weight: 600;
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    padding: 10px 10px;
+    text-align: right;
+    border-bottom: 2px solid var(--border-strong);
+    white-space: nowrap;
+    user-select: none;
+  }
+  thead th:first-child, tbody td:first-child { text-align: left; }
+  thead th.sortable { cursor: pointer; }
+  thead th.sortable:hover { color: var(--cobalt); }
+  thead th.sort-active { color: var(--cobalt); }
+  tbody td {
+    padding: 8.5px 10px;
+    border-bottom: 1px solid var(--border);
+    text-align: right;
+    white-space: nowrap;
+    color: var(--ink-2);
+  }
+  tbody tr:last-child td { border-bottom: none; }
+  tbody tr:hover { background: #f8fafc; }
+  tbody tr.row-pareto { background: rgba(236, 253, 245, 0.45); }
+  tbody tr.row-pareto:hover { background: rgba(236, 253, 245, 0.8); }
+  tbody tr.row-ours { background: rgba(239, 246, 255, 0.55); }
+  .mono { font-family: var(--mono); font-variant-numeric: tabular-nums; }
+  .strong-val { font-weight: 700; color: var(--ink); }
+  .good-val { font-weight: 700; color: var(--emerald); }
+  .badge {
+    display: inline-block;
+    padding: 2px 7px;
+    border-radius: 999px;
+    font-family: var(--mono);
+    font-size: 10.5px;
+    font-weight: 600;
+    vertical-align: middle;
+  }
+  .badge-pareto { background: var(--emerald-soft); color: var(--emerald); border: 1px solid #a7f3d0; }
+  .badge-arch { background: var(--surface-subtle); color: var(--ink-2); border: 1px solid var(--border); }
+  .swatch {
+    display: inline-block;
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    margin-right: 7px;
+    vertical-align: middle;
+  }
+
+  /* Playbook & Callout boxes */
+  .playbook-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 16px;
+    margin-top: 16px;
+  }
+  .step-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 18px 20px;
+    box-shadow: var(--shadow-sm);
+  }
+  .step-num {
+    font-family: var(--mono);
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--cobalt);
+    background: var(--cobalt-soft);
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 4px;
+    margin-bottom: 8px;
+  }
+  .step-card h3 {
+    font-family: var(--serif);
+    font-size: 16px;
+    margin: 0 0 6px;
+    color: var(--ink);
+  }
+  .step-card p {
+    margin: 0;
+    font-size: 13px;
+    color: var(--ink-2);
+  }
+
+  /* Live cluster bar (shown only when live telemetry is present) */
+  .cluster-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+    margin-bottom: 24px;
+  }
+  .cluster-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 14px 18px;
+    box-shadow: var(--shadow-sm);
+  }
+  .cluster-stats {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 8px;
+    margin-top: 10px;
+  }
+  .cstat {
+    background: var(--surface-subtle);
+    border-radius: 6px;
+    padding: 6px 8px;
+  }
+  .cstat span { display: block; font-size: 10.5px; color: var(--muted); }
+  .cstat strong { font-family: var(--mono); font-size: 13px; color: var(--ink); }
+
+  /* H2H Matrix compact cells */
+  .h2h-table th, .h2h-table td { padding: 6px 7px; font-size: 11px; }
+  .h2h-diag { background: var(--surface-subtle); font-weight: 700; color: var(--ink); }
+
+  /* Findings / Ablation cards */
+  .ablation-grid {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 12px;
+    margin-top: 16px;
+  }
+  .ablation-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 13px 14px;
+  }
+  .ablation-card h4 { margin: 0 0 5px; font-size: 13px; color: var(--ink); }
+  .ablation-delta { font-family: var(--mono); font-size: 13px; font-weight: 700; color: var(--emerald); margin-bottom: 4px; }
+  .ablation-card p { margin: 0; font-size: 11.5px; color: var(--ink-2); line-height: 1.45; }
+
+  /* Methodology & footer */
+  .method-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+  }
+  .method-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 18px 20px;
+  }
+  .method-card h3 {
+    font-family: var(--serif);
+    font-size: 16px;
+    margin: 0 0 8px;
+    color: var(--ink);
+  }
+  .method-card ul { margin: 0; padding-left: 18px; color: var(--ink-2); font-size: 13px; }
+  .method-card li { margin-bottom: 6px; }
+  code {
+    font-family: var(--mono);
+    font-size: 0.9em;
+    background: var(--surface-subtle);
+    padding: 1px 5px;
+    border-radius: 4px;
+    color: var(--ink);
+  }
+  footer {
+    margin-top: 52px;
+    padding-top: 20px;
+    border-top: 1px solid var(--border);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    font-size: 12.5px;
+    color: var(--muted);
+  }
+  footer a { color: var(--cobalt); text-decoration: none; font-weight: 500; }
+  footer a:hover { text-decoration: underline; }
+
+  .hidden { display: none !important; }
+  @media (max-width: 1080px) {
+    .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .grid-2, .playbook-grid, .method-grid, .cluster-grid { grid-template-columns: 1fr; }
+    .ablation-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+  @media (max-width: 640px) {
+    .kpi-grid, .ablation-grid { grid-template-columns: 1fr; }
+    .wrap { padding: 20px 14px 48px; }
+  }
+</style>
+</head>
+<body>
+
+<nav class="topbar">
+  <div class="topbar-inner">
+    <a class="brand" href="#top">
+      <span class="brand-mark">D</span>
+      <span class="brand-title">DecBench · DGX Spark 14-Arm Study</span>
+    </a>
+    <div class="nav-links">
+      <a href="#pareto">Pareto Frontier</a>
+      <a href="#overnight">Overnight Loops</a>
+      <a href="#scaling">Scaling &amp; Cliffs</a>
+      <a href="#stratified">Stratified</a>
+      <a href="#leaderboard">Master Table</a>
+      <a href="#matrix">Complementarity</a>
+      <a href="#methodology">Methodology</a>
+    </div>
+    <span class="status-pill" id="mode-pill">
+      <span class="status-dot" id="mode-dot"></span>
+      <span id="mode-text">Loading dataset…</span>
+    </span>
+  </div>
+</nav>
+
+<main class="wrap" id="top">
+
+  <!-- Editorial Paper Hero -->
+  <header class="hero">
+    <div class="eyebrow">
+      <span>Empirical Systems Benchmark</span>
+      <span class="sep">·</span>
+      <span>Noelo-Lab DecBench Sample-Set</span>
+      <span class="sep">·</span>
+      <span>Dual NVIDIA DGX Spark (GB10 Blackwell SM121)</span>
+    </div>
+    <h1>Binary Decompilation on Local Blackwell Systems: 14-Arm Accuracy, Cost &amp; Overnight Loop Pareto Study</h1>
+    <p class="hero-lead">
+      A controlled, end-to-end empirical evaluation of <strong>14 quantized model configurations</strong> spanning
+      <strong>NVFP4</strong>, <strong>MXFP4</strong>, <strong>1.45 bpp</strong>, <strong>1.0 bpp QAT</strong>,
+      <strong>latent-recurrent looped architectures (1×–4×)</strong>, and <strong>speculative decoding (MTP-3 &amp; DSpark)</strong>
+      across all 250 stripped binaries of the official DecBench sample-set (<strong>3,500 total evaluations</strong>,
+      <strong>80.42 active GPU-hours</strong>, continuous 5-second power telemetry).
+    </p>
+    <div class="meta-strip" id="meta-strip">
+      <div class="meta-chip">Tasks: <strong>250 functions / 223 binaries</strong></div>
+      <div class="meta-chip">Total Evaluations: <strong id="meta-evals">3,500 / 3,500</strong></div>
+      <div class="meta-chip">Total GPU Time: <strong id="meta-hours">80.42 h</strong></div>
+      <div class="meta-chip">Hardware: <strong>2× GB10 SM121 · 128 GB Unified</strong></div>
+      <div class="meta-chip">Context: <strong>Up to 1,048,576 tokens</strong></div>
+    </div>
+  </header>
+
+  <!-- Optional live cluster strip (automatically hidden in static snapshot if telemetry is stale) -->
+  <section id="sec-cluster" class="cluster-grid hidden"></section>
+
+  <!-- Executive KPI Cards -->
+  <section class="kpi-grid" id="kpi-grid"></section>
+
+  <!-- Interactive Economic Sensitivity Controls -->
+  <section class="control-bar" aria-label="Interactive economic cost model parameters">
+    <div class="control-title">Cost Model Sensitivity</div>
+    <div class="sliders">
+      <label class="slider-group">
+        Electricity
+        <input type="range" id="sl-elec" min="0.05" max="0.50" step="0.01" value="0.15" oninput="recalcAll()" />
+        <span class="slider-val" id="val-elec">$0.15/kWh</span>
+      </label>
+      <label class="slider-group">
+        DGX Spark CapEx
+        <input type="range" id="sl-capex" min="0.00" max="1.00" step="0.02" value="0.30" oninput="recalcAll()" />
+        <span class="slider-val" id="val-capex">$0.30/hr</span>
+      </label>
+      <label class="slider-group">
+        Cloud GPU Ref
+        <input type="range" id="sl-cloud" min="0.50" max="4.00" step="0.10" value="1.50" oninput="recalcAll()" />
+        <span class="slider-val" id="val-cloud">$1.50/hr</span>
+      </label>
+      <button class="btn-reset" type="button" onclick="resetSliders()">Reset</button>
+    </div>
+  </section>
+
+  <!-- SECTION 1: HERO PARETO FRONTIER -->
+  <section class="section" id="pareto">
+    <div class="section-head">
+      <h2><span class="section-num">01</span>Pareto Frontier: Decompilation Accuracy vs. Local Cost &amp; Time</h2>
+      <span class="section-sub">Interactive economic frontier across all 14 arms (upper-left is better)</span>
+    </div>
+
+    <div class="figure-card">
+      <div class="figure-top">
+        <div>
+          <span class="figure-tag">Figure 1 · Primary Efficiency Frontier</span>
+          <h3 class="figure-title" id="pareto-title">Local DGX Spark TCO per Task vs. DecBench Union Accuracy</h3>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+          <div class="seg-group" role="group" aria-label="Pareto X-axis metric">
+            <button class="seg-btn active" id="px-task" onclick="setParetoMode('task')">Cost / Task</button>
+            <button class="seg-btn" id="px-solved" onclick="setParetoMode('solved')">Cost / Solved</button>
+            <button class="seg-btn" id="px-time" onclick="setParetoMode('time')">Time Spent (h)</button>
+          </div>
+          <div class="seg-group" role="group" aria-label="Pareto X-axis scale">
+            <button class="seg-btn active" id="ps-log" onclick="setParetoScale('logarithmic')">Log X</button>
+            <button class="seg-btn" id="ps-lin" onclick="setParetoScale('linear')">Linear X</button>
+          </div>
+        </div>
+      </div>
+      <div class="chart-box hero-chart"><canvas id="chart-pareto"></canvas></div>
+      <p class="figure-caption">
+        <strong>Key Finding:</strong> Four configurations define the strict cost–accuracy Pareto frontier (dashed emerald envelope):
+        <strong>Qwen4 LB2 1-bit</strong> ($0.00122/task, 1.2% Union — extreme sub-2-bit cliff),
+        <strong>Gemma-4-26B-A4B NVFP4</strong> (<strong>26.4% Union</strong> at <strong>$0.00201/task</strong> and <strong>$0.0076/solved</strong> in 1h 35m — the cost-per-solved champion, 2.8× cheaper/solved than Qwen4 and 4.8× cheaper than Dory 1×),
+        <strong>Qwen4-35B-A3B NVFP4</strong> (<strong>35.6% Union</strong> at $0.00759/task), and
+        <strong>Mistral 5 Nano 95B-A7B MXFP4</strong> (<strong>38.0% Union</strong>, 8.4% Type=1, 8.0% Byte=1 at $0.00993/task).
+        Point radius reflects clean C recompilation rate.
+      </p>
+    </div>
+  </section>
+
+  <!-- SECTION 2: OVERNIGHT DUAL-SPARK LOOPS & ACCURACY BREAKDOWN -->
+  <section class="section" id="overnight">
+    <div class="section-head">
+      <h2><span class="section-num">02</span>Overnight Multi-Model Loops &amp; Multi-Metric Breakdown</h2>
+      <span class="section-sub">Empirical complementarity across all 250 functions when running dual Sparks overnight</span>
+    </div>
+
+    <div class="grid-2">
+      <div class="figure-card">
+        <div class="figure-top">
+          <div>
+            <span class="figure-tag">Figure 2 · Overnight Loop Complementarity</span>
+            <h3 class="figure-title">Single Pass vs. Pass@2 vs. Cross-Family Overnight Ensembles</h3>
+          </div>
+        </div>
+        <div class="chart-box tall"><canvas id="chart-ensemble"></canvas></div>
+        <p class="figure-caption">
+          <strong>Cross-family diversity beats repeated sampling:</strong> Running Qwen4 twice (Plain + MTP-3) raises Union from 35.6% → 40.0% (+4.4pp),
+          whereas pairing <strong>Mistral 5 Nano</strong> on <code>spark1</code> with <strong>Qwen4-35B-A3B</strong> on <code>spark2</code> jumps to
+          <strong>46.0% Union (115/250)</strong> in ~7.8h wall time. Adding a 1.5h <strong>Gemma-4-26B</strong> first pass reaches
+          <strong>78.0% cleanly compiling C (195/250)</strong> and <strong>46.8% Union</strong>; adding <strong>Qwen3.8-27B DSpark</strong> reaches <strong>47.6% Union</strong> and <strong>9.2% exact Byte=1</strong>.
+        </p>
+      </div>
+
+      <div class="figure-card">
+        <div class="figure-top">
+          <div>
+            <span class="figure-tag">Figure 3 · Official DecBench Metric Profile</span>
+            <h3 class="figure-title">Union %, CFG GED=0 %, Type=1 %, Byte=1 % &amp; Recompiled %</h3>
+          </div>
+          <div class="seg-group">
+            <button class="seg-btn active" id="acc-all" onclick="setAccView('all')">All 14 + Refs</button>
+            <button class="seg-btn" id="acc-ours" onclick="setAccView('ours')">14 Local Arms</button>
+          </div>
+        </div>
+        <div class="chart-box tall"><canvas id="chart-accuracy"></canvas></div>
+        <p class="figure-caption">
+          <strong>Metric behavior:</strong> <strong>Mistral 5 Nano</strong> leads Union (38.0%), GED=0 (34.0%), Type=1 (8.4%), and exact Byte=1 (8.0%).
+          <strong>Gemma-4-26B</strong> achieves the highest clean C recompilation rate (<strong>57.6%</strong>) thanks to concise, syntactically tight output (~1,498 tokens/task).
+          <strong>Qwen3.8-27B Dense</strong> ranks #2 in exact Byte=1 (<strong>6.0%</strong>).
+        </p>
+      </div>
+    </div>
+
+    <!-- Practical Overnight Playbook -->
+    <div class="playbook-grid">
+      <div class="step-card">
+        <span class="step-num">STAGE 1 · ~1h 35m</span>
+        <h3>Fast Scaffold: Gemma-4-26B-A4B NVFP4</h3>
+        <p>Run <code>enable_thinking=false</code> with patched Marlin MoE (~$0.0076/solved). Clears 26.4% Union immediately and yields compilable C on <strong>57.6%</strong> of functions as a fast scaffold.</p>
+      </div>
+      <div class="step-card">
+        <span class="step-num">STAGE 2 · ~6–8h PARALLEL</span>
+        <h3>Dual-Spark Heavy Hitters: Mistral 5 + Qwen4</h3>
+        <p>Run <strong>Mistral 5 Nano MXFP4</strong> (<code>effort="low"</code>) on <code>spark1</code> and <strong>Qwen4-35B-A3B NVFP4</strong> on <code>spark2</code> in parallel. Cross-family complementarity lifts Union to <strong>46.0%</strong> (46.8% with Stage 1, 78% compiling).</p>
+      </div>
+      <div class="step-card">
+        <span class="step-num">STAGE 3 · VERIFIER LOOP</span>
+        <h3>Compiler-Diff Refinement + Qwen3.8 Tie-Breaker</h3>
+        <p>Recompile with GCC, disassemble via <code>objdump</code>, and feed assembly/CFG diffs back to Mistral 5 / Qwen4 until matching. Reserve <strong>Qwen3.8-27B DSpark</strong> (6.0% Byte=1) for stubborn functions.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- SECTION 3: SCALING, QUANTIZATION CLIFF & ENERGY -->
+  <section class="section" id="scaling">
+    <div class="section-head">
+      <h2><span class="section-num">03</span>Architectural Scaling: Latent Looping, Quantization Cliff &amp; Energy Profile</h2>
+      <span class="section-sub">Controlled ablations isolating loop depth (1×→4×), bit-width (4.0 → 1.0 bpp), and throughput</span>
+    </div>
+
+    <div class="grid-2">
+      <div class="figure-card">
+        <div class="figure-top">
+          <div>
+            <span class="figure-tag">Figure 4 · Latent-Recurrence Depth Scaling</span>
+            <h3 class="figure-title">NVIDIA Dory2.0-4B NVFP4 (1× → 4× Loops) vs. Inkling-2-Mini</h3>
+          </div>
+        </div>
+        <div class="chart-box med"><canvas id="chart-dory"></canvas></div>
+        <p class="figure-caption">
+          <strong>Loop scaling dynamics:</strong> Dory2.0-4B Union rises cleanly from <strong>11.2% (1×) → 15.6% (2×) → 16.8% (3×)</strong> (+50% relative gain),
+          and exact <code>Byte=1</code> climbs monotonically through <strong>4× (0.0% → 0.4% → 1.2% → 2.0%)</strong>. At 4× (124 effective layers),
+          latency under the 600s deadline dips Union to 14.8%. Larger 3× looped <strong>Inkling-2-Mini</strong> reaches <strong>22.8% Union</strong>.
+        </p>
+      </div>
+
+      <div class="figure-card">
+        <div class="figure-top">
+          <div>
+            <span class="figure-tag">Figure 5 · Sub-4-Bit Precision Collapse</span>
+            <h3 class="figure-title">The Quantization Cliff: 4.0 bpp NVFP4 vs. 1.45 bpp vs. 1.0 bpp</h3>
+          </div>
+        </div>
+        <div class="chart-box med"><canvas id="chart-quant"></canvas></div>
+        <p class="figure-caption">
+          <strong>Sharp cliff below 4 bits:</strong> On structured C code synthesis, accuracy drops steeply from
+          <strong>35.6% (4.0 bpp NVFP4)</strong> → <strong>16.0% (1.45 bpp Neutrino-2, 4.8 GB)</strong> → <strong>1.2% (1.0 bpp LittleBit-2 QAT, ~8.5 GB)</strong>,
+          where greedy repetition loops collapse valid C output to 3.2% despite 13.8s/task speed.
+        </p>
+      </div>
+    </div>
+
+    <div class="figure-card" style="margin-top:20px">
+      <div class="figure-top">
+        <div>
+          <span class="figure-tag">Figure 6 · Hardware Efficiency &amp; Runtime Footprint</span>
+          <h3 class="figure-title">Total GPU Time Spent (Hours), Energy (Wh/Task) &amp; Aggregate Decode Throughput (tok/s)</h3>
+        </div>
+      </div>
+      <div class="chart-box med"><canvas id="chart-energy"></canvas></div>
+      <p class="figure-caption">
+        <strong>Blackwell GB10 efficiency:</strong> Speculative decoding shines on hybrid Mamba-2 (<strong>Nemotron 3.5 DSpark-3: 178.2 tok/s</strong>) and dense 27B
+        (<strong>Qwen3.8 DSpark-7: 80.5 tok/s aggregate, 110–129 tok/s peak</strong>), while batched 3B-active MoE (<code>Qwen4</code> vs <code>Qwen4 MTP-3</code>) saturates GB10's 273 GB/s bandwidth at ~83–84 tok/s either way.
+        <strong>Gemma-4-26B</strong> finishes all 250 functions in <strong>1h 35m</strong> at just <strong>0.531 Wh/task</strong> ($0.00008 electricity/task).
+      </p>
+    </div>
+
+    <!-- Reasoning Effort Tuning Ablation Cards -->
+    <div style="margin-top:20px">
+      <div class="figure-tag" style="margin-bottom:4px">Table / Summary · Reasoning-Effort &amp; Runtime Tuning Ablations (Archived Pilots in <code>runs/_archive_*</code>)</div>
+      <div class="ablation-grid">
+        <div class="ablation-card">
+          <h4>Mistral 5 Nano</h4>
+          <div class="ablation-delta">high → low · 38.0% #1</div>
+          <p><code>effort="high"</code> truncated mid-thought; <code>effort="low"</code> + 16K cap unlocked #1 Union, Type=1 &amp; Byte=1.</p>
+        </div>
+        <div class="ablation-card">
+          <h4>Gemma-4-26B-A4B</h4>
+          <div class="ablation-delta">think ON → OFF · 7–15× faster</div>
+          <p><code>think=true</code> burned 541s/10.5k tok (50% pilot); <code>think=false</code> + <code>gemma4_detector.py</code> patch hit 26.4% @ $0.0076/solved.</p>
+        </div>
+        <div class="ablation-card">
+          <h4>Qwen3.8-27B Dense</h4>
+          <div class="ablation-delta">xhigh → low · 8.3% → 27.2%</div>
+          <p>Template defaulted to <code>xhigh</code> (12/12 600s timeouts); switching to <code>low</code> + DSpark-7 (<code>draft=8</code>) hit #2 Byte=1 (6.0%).</p>
+        </div>
+        <div class="ablation-card">
+          <h4>Inkling-2-Mini (3×)</h4>
+          <div class="ablation-delta">0.9 → 0.4 · 6.2% → 22.8%</div>
+          <p>Default effort 0.9 caused 69% <code>no_code</code>; tuning to 0.4 + no-think recovery tripled accuracy and beat all Dory2 depths.</p>
+        </div>
+        <div class="ablation-card">
+          <h4>Neutrino-2 (1.45 bpp)</h4>
+          <div class="ablation-delta">high/p8 → med/p3 · 16.0%</div>
+          <p><code>--effort high --parallel 8</code> timed out 90% of tasks; Fermion default <code>--effort medium --parallel 3</code> restored 16.0% Union.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SECTION 4: STRATIFIED BREAKDOWNS -->
+  <section class="section" id="stratified">
+    <div class="section-head">
+      <h2><span class="section-num">04</span>Stratified Accuracy: Compiler Optimization &amp; Binary Architecture</h2>
+      <span class="section-sub">How each model handles O0 vs. O2-noinline vs. O2 and x86-64 vs. ARM32 vs. PE32-i386</span>
+    </div>
+
+    <div class="grid-2">
+      <div class="figure-card">
+        <div class="figure-top">
+          <div>
+            <span class="figure-tag">Figure 7 · Compiler Optimization Difficulty</span>
+            <h3 class="figure-title">Union Accuracy by Optimization Level (O0, O2-noinline, O2)</h3>
+          </div>
+        </div>
+        <div class="chart-box med"><canvas id="chart-opt"></canvas></div>
+        <p class="figure-caption">
+          <strong>Optimization cliff:</strong> Top local models exceed <strong>54–61%</strong> on unoptimized <code>O0</code> binaries
+          (Mistral 5 Nano 61.0%, Qwen4 54.0%), drop to <strong>19%</strong> on <code>O2-noinline</code> (aggressive register allocation &amp; CFG transforms),
+          and reach <strong>30–34%</strong> on <code>O2</code> (Qwen4 MTP-3 34.0%, Qwen4 32.0%, Mistral 5 Nano 30.0%).
+        </p>
+      </div>
+
+      <div class="figure-card">
+        <div class="figure-top">
+          <div>
+            <span class="figure-tag">Figure 8 · Instruction Set Architecture</span>
+            <h3 class="figure-title">Union Accuracy by Binary Format (ELF64-x86-64, ELF32-ARM, PE32-i386)</h3>
+          </div>
+        </div>
+        <div class="chart-box med"><canvas id="chart-fmt"></canvas></div>
+        <p class="figure-caption">
+          <strong>ISA specialization:</strong> Embedded <strong>ELF32-ARM</strong> (n=84, libopencm3/NuttX/Crazyflie) yields the highest solve rates
+          (<strong>Qwen4 54.8%</strong>, <strong>Mistral 5 Nano 53.6%</strong>, <strong>Qwen3.8 &amp; Gemma-4 42.9%</strong>). On complex Linux <strong>ELF64-x86-64</strong> (n=158),
+          <strong>Mistral 5 Nano leads decisively at 29.1%</strong> vs. Qwen4's 25.3%.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <!-- SECTION 5: MASTER SORTABLE TABLE -->
+  <section class="section" id="leaderboard">
+    <div class="section-head">
+      <h2><span class="section-num">05</span>Master 14-Arm Benchmark Results Table (Sortable)</h2>
+      <span class="section-sub">Click any numeric column header to sort · live-updated by Cost Model sliders above</span>
+    </div>
+
+    <div class="filter-row">
+      <div class="pill-group" id="family-filters">
+        <button class="filter-pill active" onclick="setFilter('all', this)">All 14 Arms</button>
+        <button class="filter-pill" onclick="setFilter('pareto', this)">Pareto Optimal (4)</button>
+        <button class="filter-pill" onclick="setFilter('moe', this)">Sparse MoE (5)</button>
+        <button class="filter-pill" onclick="setFilter('dense', this)">Dense 27B (2)</button>
+        <button class="filter-pill" onclick="setFilter('looped', this)">Looped Models (5)</button>
+        <button class="filter-pill" onclick="setFilter('sub2', this)">Sub-2-Bit (2)</button>
+      </div>
+      <span class="section-sub mono" id="table-sort-indicator">Sorted by: Union % ↓</span>
+    </div>
+
+    <div class="table-wrap">
+      <table id="tbl-main"></table>
+    </div>
+  </section>
+
+  <!-- SECTION 6: PAIRWISE COMPLEMENTARITY & OFFICIAL 17-DECOMPILER LEADERBOARD -->
+  <section class="section" id="matrix">
+    <div class="section-head">
+      <h2><span class="section-num">06</span>Pairwise Complementarity &amp; Official DecBench Leaderboard</h2>
+      <span class="section-sub">Row/column unique solves overlap and direct ranking against 17 published decompilers</span>
+    </div>
+
+    <div class="figure-card" style="margin-bottom:20px">
+      <div class="figure-top">
+        <div>
+          <span class="figure-tag">Table 2 · 14×14 Head-to-Head Solve Overlap Matrix</span>
+          <h3 class="figure-title">Pairwise Union Solves: <code>both (+row_only / -col_only)</code></h3>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table id="tbl-h2h" class="h2h-table"></table>
+      </div>
+      <p class="figure-caption">
+        Cells are shaded by net row advantage (<code>+row_only − col_only</code>). Notice <strong>Mistral 5 Nano</strong> vs. <strong>Qwen4-35B-A3B</strong>:
+        69 shared solves, <strong>+26 Mistral-only</strong> and <strong>+20 Qwen4-only</strong> = <strong>115 combined solves (46.0% Union)</strong>.
+      </p>
+    </div>
+
+    <div class="figure-card">
+      <div class="figure-top">
+        <div>
+          <span class="figure-tag">Table 3 · Full Leaderboard Context</span>
+          <h3 class="figure-title">All 14 Local DGX Spark Arms vs. Official 17 DecBench Sample-Set Baselines</h3>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table id="tbl-baselines"></table>
+      </div>
+      <p class="figure-caption">
+        Official sample-set reference scores are loaded directly from <code>Noelo-Lab/decbench</code>'s published <code>function_results.json</code>.
+        Highlighted rows indicate local single-DGX-Spark models evaluated in this study under the strict read-only 20-turn / 600s static-inspection harness.
+      </p>
+    </div>
+  </section>
+
+  <!-- SECTION 7: METHODOLOGY & REPRODUCIBILITY -->
+  <section class="section" id="methodology">
+    <div class="section-head">
+      <h2><span class="section-num">07</span>Experimental Protocol &amp; Blackwell SM121 Reproducibility Notes</h2>
+      <span class="section-sub">Every script, Docker digest, patch, and checkpoint is published for full verification</span>
+    </div>
+
+    <div class="method-grid">
+      <div class="method-card">
+        <h3>Fair Harness &amp; Official Scoring Contract</h3>
+        <ul>
+          <li><strong>Dataset:</strong> Official frozen <code>Noelo-Lab/decbench</code> sample-set (250 functions across 223 stripped/anonymized binaries, 38 C projects, <code>O0</code>/<code>O2-noinline</code>/<code>O2</code>, <code>ELF64-x86-64</code>/<code>ELF32-ARM</code>/<code>PE32-i386</code>).</li>
+          <li><strong>Read-Only Static Inspection:</strong> Every agentic arm runs through identical <code>scripts/agent_harness.py</code> (20 turns, 600s deadline, 180s per-chunk SSE timeout, allowlisted <code>objdump</code>/<code>readelf</code>/<code>strings</code>/<code>nm</code>/<code>xxd</code>; zero binary execution).</li>
+          <li><strong>Official Metrics:</strong> Scored with pinned <code>decbench</code> (<code>5484a670</code>) and <code>rust-joern</code> (<code>a8a22a97</code>): CFG <code>ged == 0</code>, DWARF <code>type_match == 1.0</code>, recompiled Capstone <code>byte_match == 1.0</code>, and <code>Union</code>.</li>
+          <li><strong>Active GPU-Seconds &amp; TCO:</strong> Merged active-interval wall time amortizes multi-worker concurrency accurately; 5-second <code>nvidia-smi</code> power telemetry (+35 W SoC/PSU overhead) feeds electricity + amortized DGX Spark CapEx ($4,000 / 3yr @ 50% duty).</li>
+        </ul>
+      </div>
+      <div class="method-card">
+        <h3>Key DGX Spark (GB10 SM121) Runtime Recipes &amp; Patches</h3>
+        <ul>
+          <li><strong>Mistral 5 Nano MXFP4:</strong> GB10 lacks <code>tcgen05.mma</code> for stock CuTe MXFP4; deployed via verified SM121 Humming <code>VARIANT=E32</code> + Triton activation + fused MTP-3 CUDA graph at 1M context.</li>
+          <li><strong>Gemma-4-26B-A4B NVFP4:</strong> Served on SGLang <code>dev-cu13</code> with <code>--moe-runner-backend marlin</code> at 256K ctx + bind-mounted fix (<code>scripts/patches/gemma4_detector.py</code>) resolving an upstream infinite loop on stray <code>]</code> in array args.</li>
+          <li><strong>Qwen3.8-27B + DSpark-7:</strong> Served with <code>RadixArk/Qwen3.8-27B-DSpark</code> (<code>block_size=7</code> → <code>--speculative-num-draft-tokens 8</code> per SGLang's <code>gamma+1</code> rule) hitting 110–129 tok/s peak on dense 27B.</li>
+          <li><strong>Dory2.0-4B 1×–4×:</strong> Official vLLM PR #69214 (<code>fladhak/vllm@dory2-rebase-20261103</code>) at full 256K ctx with lossless <code>per_loop</code> KV cache and self-speculative <code>loop_draft</code> for 2×–4×.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <div>
+      <strong>DecBench 14-Arm DGX Spark Benchmark</strong> · Dual NVIDIA GB10 Blackwell SM121 ·
+      <span id="footer-updated" class="mono"></span>
+    </div>
+    <div>
+      <a href="https://github.com/maci0/dgx-spark-decbench" target="_blank" rel="noopener">GitHub Repository</a>
+      &nbsp;·&nbsp;
+      <a href="https://github.com/maci0/dgx-spark-decbench/blob/main/reports/RESULTS_REPORT.md" target="_blank" rel="noopener">Markdown Report</a>
+      &nbsp;·&nbsp;
+      <a href="https://github.com/maci0/dgx-spark-decbench/blob/main/METHODOLOGY.md" target="_blank" rel="noopener">Methodology</a>
+    </div>
+  </footer>
+</main>
+
+<script>
+/*__EMBEDDED_SNAPSHOT_PLACEHOLDER__*/
+
+// Scientific light-theme palette per family (colorblind-friendly, high contrast on white paper)
+const PALETTE = {
+  'mistral5':       '#0369a1', // Deep Ocean Blue
+  'qwen4':          '#1d4ed8', // Cobalt
+  'qwen4-mtp':      '#2563eb', // Royal Blue
+  'qwen38-dense':   '#4338ca', // Indigo
+  'gemma4':         '#047857', // Emerald (Pareto star)
+  'inkling2':       '#b45309', // Amber Ochre
+  'qwopus36-coder': '#be185d', // Magenta
+  'nemotron35':     '#4d7c0f', // Olive Green
+  'dory2':          '#7c3aed', // Violet
+  'neutrino2':      '#dc2626', // Crimson
+  'qwen4-lb2':      '#ea580c', // Burnt Orange
+};
+
+const FAMILY_GROUP = {
+  'mistral5': 'moe',
+  'qwen4': 'moe',
+  'qwen4-mtp': 'moe',
+  'gemma4': 'moe',
+  'nemotron35': 'moe',
+  'qwen38-dense': 'dense',
+  'qwopus36-coder': 'dense',
+  'dory2': 'looped',
+  'inkling2': 'looped',
+  'neutrino2': 'sub2',
+  'qwen4-lb2': 'sub2',
+};
+
+let DATA = null;
+let CHARTS = {};
+let PARETO_MODE = 'task';      // 'task' | 'solved' | 'time'
+let PARETO_SCALE = 'logarithmic'; // 'logarithmic' | 'linear'
+let ACC_VIEW = 'all';          // 'all' | 'ours'
+let ACTIVE_FILTER = 'all';
+let SORT_KEY = 'union_pct';
+let SORT_DIR = -1;             // -1 desc, +1 asc
+let LIVE_TIMER = null;
+
+// Chart.js light-theme scientific defaults
+Chart.defaults.font.family = "'Inter', -apple-system, BlinkMacSystemFont, sans-serif";
+Chart.defaults.font.size = 11.5;
+Chart.defaults.color = '#475569';
+Chart.defaults.borderColor = '#e2e8f0';
+
+function fmtDur(s) {
+  if (s == null || isNaN(s) || s <= 0) return '—';
+  const h = Math.floor(s / 3600);
+  const m = Math.floor((s % 3600) / 60);
+  if (h > 0) return `${h}h ${String(m).padStart(2, '0')}m`;
+  return `${m}m ${Math.round(s % 60)}s`;
+}
+
+function fmtUsd(v, digits = 4) {
+  if (v == null || isNaN(v)) return '—';
+  return '$' + v.toFixed(digits);
+}
+
+function armColor(a) {
+  return PALETTE[a.family] || a.color || '#1d4ed8';
+}
+
+function getSliderCosts(arm) {
+  const elecKwh = parseFloat(document.getElementById('sl-elec').value);
+  const capexHr = parseFloat(document.getElementById('sl-capex').value);
+  const cloudHr = parseFloat(document.getElementById('sl-cloud').value);
+  const gpuS = arm.performance.gpu_seconds_per_task || 0;
+  const wh = arm.power_and_cost.wh_per_task || 0;
+  const unionRate = (arm.metrics.union_pct || 0) / 100.0;
+  const elecTask = (wh / 1000.0) * elecKwh;
+  const capexTask = (gpuS / 3600.0) * capexHr;
+  const tcoTask = elecTask + capexTask;
+  const cloudTask = (gpuS / 3600.0) * cloudHr;
+  return {
+    elecTask,
+    tcoTask,
+    cloudTask,
+    tcoSolved: unionRate > 0 ? tcoTask / unionRate : null,
+    cloudSolved: unionRate > 0 ? cloudTask / unionRate : null,
+  };
+}
+
+function computeParetoIds(arms, mode = 'task') {
+  const pts = arms
+    .filter(a => a.progress.completed > 0)
+    .map(a => {
+      const c = getSliderCosts(a);
+      let x = c.tcoTask;
+      if (mode === 'solved') x = c.tcoSolved;
+      else if (mode === 'time') x = (a.performance.effective_gpu_seconds_total || 0) / 3600.0;
+      return { id: a.arm_id, x, y: a.metrics.union_pct || 0 };
+    })
+    .filter(p => p.x != null && p.x > 0)
+    .sort((a, b) => a.x - b.x || b.y - a.y);
+
+  const frontier = [];
+  let bestY = -1;
+  for (const p of pts) {
+    if (p.y > bestY) {
+      frontier.push(p);
+      bestY = p.y;
+    }
+  }
+  return frontier;
+}
+
+function upsertChart(id, cfg) {
+  if (CHARTS[id]) CHARTS[id].destroy();
+  CHARTS[id] = new Chart(document.getElementById(id).getContext('2d'), cfg);
+}
+
+// Custom lightweight Chart.js plugin to draw clean non-overlapping callout labels on scatter plots
+const scatterLabelPlugin = {
+  id: 'scatterLabels',
+  afterDatasetsDraw(chart) {
+    const { ctx } = chart;
+    const placed = [];
+    ctx.save();
+    ctx.font = "600 11px 'Inter', sans-serif";
+    ctx.textBaseline = 'middle';
+
+    // Collect all labeled scatter points (skip the frontier dashed line dataset)
+    const items = [];
+    chart.data.datasets.forEach((ds, di) => {
+      if (ds.isFrontierLine) return;
+      const meta = chart.getDatasetMeta(di);
+      if (meta.hidden) return;
+      meta.data.forEach((el, idx) => {
+        const raw = ds.data[idx];
+        if (!raw || !raw.label) return;
+        items.push({ x: el.x, y: el.y, raw, color: ds.borderColor || ds.backgroundColor || '#111827' });
+      });
+    });
+
+    // Prioritize Pareto frontier labels first
+    items.sort((a, b) => (b.raw.isPareto ? 1 : 0) - (a.raw.isPareto ? 1 : 0) || b.raw.y - a.raw.y);
+
+    const chartArea = chart.chartArea;
+    for (const it of items) {
+      const text = it.raw.label;
+      const w = ctx.measureText(text).width + 8;
+      const h = 15;
+      // Candidate offsets around point
+      const offsets = [
+        [10, -10], [10, 10], [-w - 10, -10], [-w - 10, 10], [10, -24], [10, 24], [-w - 10, 0]
+      ];
+      let chosen = null;
+      for (const [dx, dy] of offsets) {
+        const lx = it.x + dx;
+        const ly = it.y + dy;
+        if (lx < chartArea.left + 2 || lx + w > chartArea.right - 2 || ly - h / 2 < chartArea.top + 2 || ly + h / 2 > chartArea.bottom - 2) {
+          continue;
+        }
+        const overlaps = placed.some(b => !(lx + w < b.x || lx > b.x + b.w || ly + h / 2 < b.y - b.h / 2 || ly - h / 2 > b.y + b.h / 2));
+        if (!overlaps) { chosen = { x: lx, y: ly, w, h }; break; }
+      }
+      if (!chosen) continue;
+      placed.push(chosen);
+
+      // Subtle pill halo for crisp readability
+      ctx.fillStyle = it.raw.isPareto ? 'rgba(236, 253, 245, 0.92)' : 'rgba(255, 255, 255, 0.86)';
+      ctx.strokeStyle = it.raw.isPareto ? '#6ee7b7' : 'rgba(203, 213, 225, 0.85)';
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.roundRect(chosen.x - 3, chosen.y - 8, w, 16, 4);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.fillStyle = it.raw.isPareto ? '#065f46' : '#1e293b';
+      ctx.fillText(text, chosen.x + 1, chosen.y + 0.5);
+    }
+    ctx.restore();
+  }
+};
+
+function renderHeaderAndKPIs(d) {
+  const arms = d.arm_order.map(k => d.arms[k]);
+  const totDone = arms.reduce((s, a) => s + a.progress.completed, 0);
+  const totAll = arms.reduce((s, a) => s + a.progress.total, 0);
+  const totHrs = arms.reduce((s, a) => s + (a.performance.effective_gpu_seconds_total || 0), 0) / 3600.0;
+
+  document.getElementById('meta-evals').textContent = `${totDone.toLocaleString()} / ${totAll.toLocaleString()}`;
+  document.getElementById('meta-hours').textContent = `${totHrs.toFixed(2)} h`;
+
+  const topAcc = [...arms].sort((a, b) => b.metrics.union_pct - a.metrics.union_pct)[0];
+  const bestCps = [...arms]
+    .filter(a => a.metrics.union_pct >= 5.0 && getSliderCosts(a).tcoSolved != null)
+    .sort((a, b) => getSliderCosts(a).tcoSolved - getSliderCosts(b).tcoSolved)[0];
+  const qwen4 = d.arms['qwen4-35b-a3b-nvfp4'] || arms[0];
+  const q4c = getSliderCosts(qwen4);
+  const topC = getSliderCosts(topAcc);
+  const bestC = getSliderCosts(bestCps);
+  const pairEns = (d.ensembles || []).find(e => e.label.includes('Dual-Spark Pair')) || { union_pct: 46.0, union_count: 115, recompiled_pct: 62.8 };
+  const triEns = (d.ensembles || []).find(e => e.label.includes('3-Model Max')) || { union_pct: 47.6, byte_pct: 9.2 };
+
+  document.getElementById('kpi-grid').innerHTML = `
+    <div class="kpi-card" style="--accent:#0369a1">
+      <div class="kpi-label">Accuracy Leader (Single Pass)</div>
+      <div class="kpi-metric">${topAcc.metrics.union_pct.toFixed(1)}%</div>
+      <div class="kpi-model">${topAcc.display_name}</div>
+      <div class="kpi-detail">GED=0 ${topAcc.metrics.ged_perfect_pct.toFixed(1)}% · TM=1 ${topAcc.metrics.type_perfect_pct.toFixed(1)}% · BM=1 ${topAcc.metrics.byte_perfect_pct.toFixed(1)}% · ${fmtUsd(topC.tcoSolved, 4)}/solved</div>
+    </div>
+    <div class="kpi-card" style="--accent:#047857">
+      <div class="kpi-label">Pareto Cost-per-Solved Champion</div>
+      <div class="kpi-metric">${fmtUsd(bestC.tcoSolved, 4)}</div>
+      <div class="kpi-model">${bestCps.display_name}</div>
+      <div class="kpi-detail">${bestCps.metrics.union_pct.toFixed(1)}% Union · ${bestCps.metrics.recompiled_pct.toFixed(1)}% Recomp · ${fmtDur(bestCps.performance.effective_gpu_seconds_total)} total</div>
+    </div>
+    <div class="kpi-card" style="--accent:#1d4ed8">
+      <div class="kpi-label">High-Accuracy Efficiency Sweet Spot</div>
+      <div class="kpi-metric">${qwen4.metrics.union_pct.toFixed(1)}%</div>
+      <div class="kpi-model">${qwen4.display_name}</div>
+      <div class="kpi-detail">${fmtUsd(q4c.tcoSolved, 4)}/solved · ${qwen4.metrics.code_extracted_pct.toFixed(1)}% Code · ARM32 #1 (${(qwen4.by_format['ELF32-ARM']?.union_pct || 0).toFixed(1)}%)</div>
+    </div>
+    <div class="kpi-card" style="--accent:#4338ca">
+      <div class="kpi-label">Dual-Spark Overnight Ensemble</div>
+      <div class="kpi-metric">${pairEns.union_pct.toFixed(1)}%</div>
+      <div class="kpi-model">Mistral 5 Nano + Qwen4-35B-A3B</div>
+      <div class="kpi-detail">+${(pairEns.union_pct - topAcc.metrics.union_pct).toFixed(1)}pp over best single · 3-way ${triEns.union_pct.toFixed(1)}% (${triEns.byte_pct.toFixed(1)}% Byte=1)</div>
+    </div>
+  `;
+
+  // Live cluster strip (only show if running live server and telemetry updated within 120s)
+  const isStatic = !!window.EMBEDDED_SNAPSHOT;
+  const clusterEl = document.getElementById('sec-cluster');
+  const hosts = (d.telemetry && d.telemetry.hosts) || {};
+  const nowSec = Date.now() / 1000;
+  const fresh = !isStatic && Object.values(hosts).some(h => h.ts && (nowSec - h.ts) < 120);
+  if (fresh) {
+    clusterEl.classList.remove('hidden');
+    clusterEl.innerHTML = ['spark1', 'spark2'].map(h => {
+      const t = hosts[h] || {};
+      return `
+        <div class="cluster-card">
+          <div style="display:flex;justify-content:space-between;align-items:center">
+            <strong style="font-family:var(--mono);font-size:13px">${h.toUpperCase()} · ${t.gpu_name || 'NVIDIA GB10'}</strong>
+            <span class="badge badge-arch">Live Telemetry</span>
+          </div>
+          <div class="cluster-stats">
+            <div class="cstat"><span>Power</span><strong>${t.power_w != null ? t.power_w.toFixed(1)+' W' : '—'}</strong></div>
+            <div class="cstat"><span>GPU Util</span><strong>${t.util_pct != null ? t.util_pct.toFixed(0)+'%' : '—'}</strong></div>
+            <div class="cstat"><span>Temp</span><strong>${t.temp_c != null ? t.temp_c.toFixed(0)+'°C' : '—'}</strong></div>
+            <div class="cstat"><span>Unified Mem</span><strong>${t.mem_used_gib != null ? t.mem_used_gib.toFixed(1)+' / '+t.mem_total_gib.toFixed(0)+'G' : '—'}</strong></div>
+          </div>
+        </div>`;
+    }).join('');
+  } else {
+    clusterEl.classList.add('hidden');
+  }
+}
+
+function renderParetoChart(d) {
+  const arms = d.arm_order.map(k => d.arms[k]);
+  const frontierPts = computeParetoIds(arms, PARETO_MODE);
+  const frontierSet = new Set(frontierPts.map(p => p.id));
+
+  const xLabelMap = {
+    task: 'Local DGX Spark TCO per Task (USD, lower is cheaper)',
+    solved: 'Local DGX Spark TCO per Solved Function (USD, lower is cheaper)',
+    time: 'Total Active GPU Time Spent for 250 Functions (Hours, lower is faster)',
+  };
+  const titleMap = {
+    task: 'Local DGX Spark TCO per Task vs. DecBench Union Accuracy',
+    solved: 'Local DGX Spark TCO per Solved Function vs. DecBench Union Accuracy',
+    time: 'Total GPU Time Spent (250 Functions) vs. DecBench Union Accuracy',
+  };
+  document.getElementById('pareto-title').textContent = titleMap[PARETO_MODE];
+
+  // Group into clear architectural legend buckets
+  const groups = {
+    'Sparse MoE (NVFP4 / MXFP4)': { color: '#0369a1', style: 'circle', pts: [] },
+    'Dense 27B (NVFP4 + Spec)':   { color: '#4338ca', style: 'rectRot', pts: [] },
+    'Looped Models (Dory2 1×–4× & Inkling2)': { color: '#7c3aed', style: 'triangle', pts: [] },
+    'Sub-2-Bit (1.45 bpp & 1.0 bpp)': { color: '#dc2626', style: 'rect', pts: [] },
+  };
+
+  arms.forEach(a => {
+    const c = getSliderCosts(a);
+    let x = c.tcoTask;
+    if (PARETO_MODE === 'solved') x = c.tcoSolved;
+    else if (PARETO_MODE === 'time') x = (a.performance.effective_gpu_seconds_total || 0) / 3600.0;
+    if (x == null || x <= 0) return;
+
+    const grpKey =
+      FAMILY_GROUP[a.family] === 'moe' ? 'Sparse MoE (NVFP4 / MXFP4)' :
+      FAMILY_GROUP[a.family] === 'dense' ? 'Dense 27B (NVFP4 + Spec)' :
+      FAMILY_GROUP[a.family] === 'looped' ? 'Looped Models (Dory2 1×–4× & Inkling2)' :
+      'Sub-2-Bit (1.45 bpp & 1.0 bpp)';
+
+    const isP = frontierSet.has(a.arm_id);
+    const radius = Math.max(6, Math.min(13, 5 + (a.metrics.recompiled_pct || 0) * 0.13));
+    groups[grpKey].pts.push({
+      x: +x.toFixed(6),
+      y: a.metrics.union_pct,
+      r: radius,
+      label: a.short_name,
+      full: a.display_name,
+      isPareto: isP,
+      tcoTask: c.tcoTask,
+      tcoSolved: c.tcoSolved,
+      timeStr: fmtDur(a.performance.effective_gpu_seconds_total),
+      recomp: a.metrics.recompiled_pct,
+      byte1: a.metrics.byte_perfect_pct,
+      color: armColor(a),
+    });
+  });
+
+  const datasets = [
+    {
+      label: 'Pareto Frontier Envelope',
+      isFrontierLine: true,
+      type: 'line',
+      data: frontierPts.map(p => ({ x: p.x, y: p.y })),
+      borderColor: '#059669',
+      borderWidth: 2,
+      borderDash: [6, 5],
+      pointRadius: 0,
+      fill: false,
+      tension: 0,
+      order: 10,
+    },
+    ...Object.entries(groups).map(([name, g]) => ({
+      label: name,
+      data: g.pts,
+      backgroundColor: g.pts.map(p => p.isPareto ? '#059669' : p.color + 'cc'),
+      borderColor: g.pts.map(p => p.isPareto ? '#064e3b' : p.color),
+      borderWidth: g.pts.map(p => p.isPareto ? 2.5 : 1.5),
+      pointRadius: g.pts.map(p => p.r),
+      pointHoverRadius: g.pts.map(p => p.r + 3),
+      pointStyle: g.style,
+      order: 1,
+    })),
+  ];
+
+  upsertChart('chart-pareto', {
+    type: 'scatter',
+    data: { datasets },
+    plugins: [scatterLabelPlugin],
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      layout: { padding: { top: 14, right: 24, left: 6, bottom: 4 } },
+      plugins: {
+        legend: {
+          position: 'top',
+          align: 'start',
+          labels: { usePointStyle: true, boxWidth: 9, padding: 14, color: '#334155', font: { size: 11.5, weight: '500' } }
+        },
+        tooltip: {
+          backgroundColor: 'rgba(15, 23, 42, 0.94)',
+          padding: 11,
+          titleFont: { size: 12.5, weight: '600' },
+          bodyFont: { family: "'JetBrains Mono', monospace", size: 11.5 },
+          callbacks: {
+            title: items => items[0]?.raw?.full || '',
+            label: ctx => {
+              const r = ctx.raw;
+              if (!r || !r.full) return '';
+              return [
+                `Union: ${r.y.toFixed(1)}%  |  Byte=1: ${r.byte1.toFixed(1)}%  |  Recompiled: ${r.recomp.toFixed(1)}%`,
+                `TCO/Task: ${fmtUsd(r.tcoTask, 5)}  |  TCO/Solved: ${fmtUsd(r.tcoSolved, 4)}`,
+                `Time Spent: ${r.timeStr}${r.isPareto ? '  ★ PARETO OPTIMAL' : ''}`,
+              ];
+            }
+          }
+        }
+      },
+      scales: {
+        x: {
+          type: PARETO_SCALE,
+          title: { display: true, text: xLabelMap[PARETO_MODE], color: '#334155', font: { weight: '600', size: 12 } },
+          grid: { color: '#eef2f6' },
+          ticks: {
+            color: '#475569',
+            callback: v => PARETO_MODE === 'time' ? v + 'h' : '$' + (v < 0.01 ? v.toFixed(4) : v.toFixed(3))
+          }
+        },
+        y: {
+          beginAtZero: true,
+          suggestedMax: 44,
+          title: { display: true, text: 'DecBench Union Accuracy (%)', color: '#334155', font: { weight: '600', size: 12 } },
+          grid: { color: '#eef2f6' },
+          ticks: { color: '#475569', callback: v => v + '%' }
+        }
+      }
+    }
+  });
+}
+
+function renderEnsembleChart(d) {
+  const ens = d.ensembles || [];
+  upsertChart('chart-ensemble', {
+    type: 'bar',
+    data: {
+      labels: ens.map(e => e.label),
+      datasets: [
+        {
+          label: 'Union Accuracy (%)',
+          data: ens.map(e => e.union_pct),
+          backgroundColor: ens.map((e, i) => i < 3 ? '#93c5fd' : (i === 3 ? '#c4b5fd' : '#1d4ed8')),
+          borderColor: ens.map((e, i) => i < 3 ? '#2563eb' : (i === 3 ? '#6d28d9' : '#1e3a8a')),
+          borderWidth: 1,
+          borderRadius: 4,
+        },
+        {
+          label: 'Cleanly Recompiled C (%)',
+          data: ens.map(e => e.recompiled_pct),
+          backgroundColor: 'rgba(4, 120, 87, 0.22)',
+          borderColor: '#047857',
+          borderWidth: 1,
+          borderRadius: 4,
+        },
+        {
+          label: 'Exact ByteMatch=1 (%)',
+          data: ens.map(e => e.byte_pct),
+          backgroundColor: '#be185d',
+          borderRadius: 4,
+        }
+      ]
+    },
+    options: {
+      indexAxis: 'y',
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: {
+        legend: { position: 'top', labels: { usePointStyle: true, boxWidth: 9, color: '#334155' } },
+        tooltip: {
+          backgroundColor: 'rgba(15, 23, 42, 0.94)',
+          callbacks: {
+            afterBody: items => {
+              const e = ens[items[0].dataIndex];
+              return e ? [`Total GPU Time: ${fmtDur(e.total_gpu_seconds)}`, e.note] : [];
+            }
+          }
+        }
+      },
+      scales: {
+        x: { beginAtZero: true, max: 90, grid: { color: '#eef2f6' }, ticks: { callback: v => v + '%' } },
+        y: { grid: { display: false }, ticks: { color: '#1e293b', font: { size: 11, weight: '500' } } }
+      }
+    }
+  });
+}
+
+function renderAccuracyChart(d) {
+  const ranked = d.arm_order.map(k => d.arms[k]).sort((a, b) => b.metrics.union_pct - a.metrics.union_pct);
+  const refs = ACC_VIEW === 'all'
+    ? (d.baselines || []).filter(b => ['codex', 'claude-code', 'ida', 'ghidra'].includes(b.decompiler))
+    : [];
+
+  const labels = [...ranked.map(a => a.short_name), ...refs.map(r => r.decompiler + ' (ref)')];
+  upsertChart('chart-accuracy', {
+    type: 'bar',
+    data: {
+      labels,
+      datasets: [
+        { label: 'Union %', data: [...ranked.map(a => a.metrics.union_pct), ...refs.map(r => r.union_pct)], backgroundColor: '#1d4ed8', borderRadius: 3 },
+        { label: 'GED=0 %', data: [...ranked.map(a => a.metrics.ged_perfect_pct), ...refs.map(r => r.ged_perfect_pct)], backgroundColor: '#059669', borderRadius: 3 },
+        { label: 'Type=1 %', data: [...ranked.map(a => a.metrics.type_perfect_pct), ...refs.map(r => r.type_perfect_pct)], backgroundColor: '#d97706', borderRadius: 3 },
+        { label: 'Byte=1 %', data: [...ranked.map(a => a.metrics.byte_perfect_pct), ...refs.map(r => r.byte_perfect_pct)], backgroundColor: '#be185d', borderRadius: 3 },
+      ]
+    },
+    options: {
+      indexAxis: 'y',
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: { legend: { position: 'top', labels: { usePointStyle: true, boxWidth: 9, color: '#334155' } } },
+      scales: {
+        x: { beginAtZero: true, max: ACC_VIEW === 'all' ? 80 : 45, grid: { color: '#eef2f6' }, ticks: { callback: v => v + '%' } },
+        y: { grid: { display: false }, ticks: { color: '#1e293b', font: { size: 11 } } }
+      }
+    }
+  });
+}
+
+function renderDoryChart(d) {
+  const dory = ['dory2-4b-nvfp4-1x', 'dory2-4b-nvfp4-2x', 'dory2-4b-nvfp4-3x', 'dory2-4b-nvfp4-4x'].map(k => d.arms[k]);
+  const ink = d.arms['inkling-2-mini-nvfp4'];
+  const d1Cps = getSliderCosts(dory[0]).tcoSolved;
+  const relCps = dory.map(a => {
+    const cs = getSliderCosts(a).tcoSolved;
+    return (d1Cps && cs) ? +(cs / d1Cps).toFixed(2) : null;
+  });
+
+  upsertChart('chart-dory', {
+    type: 'line',
+    data: {
+      labels: ['Dory 1× (52L)', 'Dory 2× (76L)', 'Dory 3× (100L)', 'Dory 4× (124L)'],
+      datasets: [
+        { label: 'Dory2 Union (%)', data: dory.map(a => a.metrics.union_pct), borderColor: '#7c3aed', backgroundColor: '#7c3aed', borderWidth: 2.5, pointRadius: 6, tension: 0.2, yAxisID: 'y' },
+        { label: 'Inkling-2-Mini 3× (Ref: 22.8%)', data: [ink.metrics.union_pct, ink.metrics.union_pct, ink.metrics.union_pct, ink.metrics.union_pct], borderColor: '#b45309', borderDash: [6, 4], borderWidth: 1.8, pointRadius: 0, yAxisID: 'y' },
+        { label: 'Exact Byte=1 (%)', data: dory.map(a => a.metrics.byte_perfect_pct), borderColor: '#be185d', backgroundColor: '#be185d', borderWidth: 2, pointRadius: 5, tension: 0.2, yAxisID: 'y' },
+        { label: 'Rel Cost/Solved (1× = 1.00×)', data: relCps, borderColor: '#047857', backgroundColor: '#047857', borderDash: [4, 3], borderWidth: 2, pointRadius: 5, yAxisID: 'y1' },
+      ]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: { legend: { position: 'top', labels: { usePointStyle: true, boxWidth: 9, color: '#334155' } } },
+      scales: {
+        x: { grid: { color: '#eef2f6' } },
+        y: { beginAtZero: true, max: 28, position: 'left', title: { display: true, text: 'Accuracy (%)', color: '#7c3aed', font: { weight: '600' } }, grid: { color: '#eef2f6' }, ticks: { callback: v => v + '%' } },
+        y1: { beginAtZero: true, max: 2.0, position: 'right', title: { display: true, text: 'Relative Cost / Solved (×)', color: '#047857', font: { weight: '600' } }, grid: { drawOnChartArea: false }, ticks: { callback: v => v.toFixed(1) + '×' } }
+      }
+    }
+  });
+}
+
+function renderQuantChart(d) {
+  const qArms = [
+    { arm: d.arms['qwen4-35b-a3b-nvfp4'], label: 'Qwen4 NVFP4\n(4.0 bpp · ~22 GB)' },
+    { arm: d.arms['qwen4-35b-a3b-nvfp4-mtp3'], label: 'Qwen4 MTP-3\n(4.0 bpp · ~23 GB)' },
+    { arm: d.arms['neutrino-2'], label: 'Neutrino-2\n(1.45 bpp · 4.8 GB)' },
+    { arm: d.arms['qwen4-35b-a3b-lb2-1bit'], label: 'Qwen4 LB2 QAT\n(1.0 bpp · ~8.5 GB)' },
+  ];
+  upsertChart('chart-quant', {
+    type: 'bar',
+    data: {
+      labels: qArms.map(x => x.label.split('\n')),
+      datasets: [
+        { label: 'Union Accuracy (%)', data: qArms.map(x => x.arm.metrics.union_pct), backgroundColor: ['#1d4ed8', '#3b82f6', '#dc2626', '#ea580c'], borderRadius: 5, yAxisID: 'y' },
+        { label: 'Valid Code Extracted (%)', data: qArms.map(x => x.arm.metrics.code_extracted_pct), backgroundColor: 'rgba(100, 116, 139, 0.22)', borderColor: '#475569', borderWidth: 1, borderRadius: 5, yAxisID: 'y' },
+        { label: 'Cost / Solved ($)', data: qArms.map(x => getSliderCosts(x.arm).tcoSolved), type: 'line', borderColor: '#047857', backgroundColor: '#047857', borderWidth: 2.5, pointRadius: 6, yAxisID: 'y1' },
+      ]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: { legend: { position: 'top', labels: { usePointStyle: true, boxWidth: 9, color: '#334155' } } },
+      scales: {
+        x: { grid: { display: false } },
+        y: { beginAtZero: true, max: 100, position: 'left', title: { display: true, text: 'Rate (%)', color: '#1e293b', font: { weight: '600' } }, grid: { color: '#eef2f6' }, ticks: { callback: v => v + '%' } },
+        y1: { beginAtZero: true, position: 'right', title: { display: true, text: 'TCO / Solved (USD)', color: '#047857', font: { weight: '600' } }, grid: { drawOnChartArea: false }, ticks: { callback: v => '$' + v.toFixed(2) } }
+      }
+    }
+  });
+}
+
+function renderEnergyChart(d) {
+  const ranked = d.arm_order.map(k => d.arms[k]).sort((a, b) => a.performance.effective_gpu_seconds_total - b.performance.effective_gpu_seconds_total);
+  upsertChart('chart-energy', {
+    type: 'bar',
+    data: {
+      labels: ranked.map(a => a.short_name),
+      datasets: [
+        { label: 'Total Time Spent (GPU-Hours for 250 funcs)', data: ranked.map(a => +(a.performance.effective_gpu_seconds_total / 3600).toFixed(2)), backgroundColor: ranked.map(a => armColor(a) + 'cc'), borderColor: ranked.map(a => armColor(a)), borderWidth: 1, borderRadius: 4, yAxisID: 'y' },
+        { label: 'Energy (Wh / Task)', data: ranked.map(a => +a.power_and_cost.wh_per_task.toFixed(3)), type: 'line', borderColor: '#d97706', backgroundColor: '#d97706', borderWidth: 2.2, pointRadius: 4.5, yAxisID: 'y' },
+        { label: 'Aggregate Decode Throughput (tok/s)', data: ranked.map(a => +a.performance.agg_decode_tok_s.toFixed(1)), type: 'line', borderColor: '#0f766e', backgroundColor: '#0f766e', borderDash: [4, 3], borderWidth: 2, pointRadius: 4, yAxisID: 'y1' },
+      ]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: { legend: { position: 'top', labels: { usePointStyle: true, boxWidth: 9, color: '#334155' } } },
+      scales: {
+        x: { grid: { display: false }, ticks: { color: '#1e293b', font: { size: 11 } } },
+        y: { beginAtZero: true, position: 'left', title: { display: true, text: 'Total GPU-Hours / Wh per Task', color: '#334155', font: { weight: '600' } }, grid: { color: '#eef2f6' } },
+        y1: { beginAtZero: true, position: 'right', title: { display: true, text: 'Aggregate Decode (tok/s)', color: '#0f766e', font: { weight: '600' } }, grid: { drawOnChartArea: false } }
+      }
+    }
+  });
+}
+
+function renderStratifiedCharts(d) {
+  // Top 8 arms by Union % for clean readable grouped bars
+  const top8 = d.arm_order.map(k => d.arms[k]).sort((a, b) => b.metrics.union_pct - a.metrics.union_pct).slice(0, 8);
+
+  upsertChart('chart-opt', {
+    type: 'bar',
+    data: {
+      labels: ['O0 (n=100)', 'O2-noinline (n=100)', 'O2 (n=50)'],
+      datasets: top8.map(a => ({
+        label: a.short_name,
+        backgroundColor: armColor(a) + 'd9',
+        borderColor: armColor(a),
+        borderWidth: 1,
+        borderRadius: 3,
+        data: ['O0', 'O2-noinline', 'O2'].map(o => a.by_opt[o]?.union_pct || 0)
+      }))
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      plugins: { legend: { position: 'top', labels: { usePointStyle: true, boxWidth: 8, font: { size: 10.5 } } } },
+      scales: {
+        x: { grid: { display: false } },
+        y: { beginAtZero: true, max: 70, grid: { color: '#eef2f6' }, ticks: { callback: v => v + '%' } }
+      }
+    }
+  });
+
+  upsertChart('chart-fmt', {
+    type: 'bar',
+    data: {
+      labels: ['ELF64-x86-64 (n=158)', 'ELF32-ARM (n=84)', 'PE32-i386 (n=8)'],
+      datasets: top8.map(a => ({
+        label: a.short_name,
+        backgroundColor: armColor(a) + 'd9',
+        borderColor: armColor(a),
+        borderWidth: 1,
+        borderRadius: 3,
+        data: ['ELF64-x86-64', 'ELF32-ARM', 'PE32-i386'].map(f => a.by_format[f]?.union_pct || 0)
+      }))
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      plugins: { legend: { position: 'top', labels: { usePointStyle: true, boxWidth: 8, font: { size: 10.5 } } } },
+      scales: {
+        x: { grid: { display: false } },
+        y: { beginAtZero: true, max: 65, grid: { color: '#eef2f6' }, ticks: { callback: v => v + '%' } }
+      }
+    }
+  });
+}
+
+function renderTables(d) {
+  const allArms = d.arm_order.map(k => d.arms[k]);
+  const paretoSet = new Set(computeParetoIds(allArms, 'task').map(p => p.id));
+  const d1Cps = getSliderCosts(d.arms['dory2-4b-nvfp4-1x']).tcoSolved;
+
+  const filtered = allArms.filter(a => {
+    if (ACTIVE_FILTER === 'all') return true;
+    if (ACTIVE_FILTER === 'pareto') return paretoSet.has(a.arm_id);
+    return FAMILY_GROUP[a.family] === ACTIVE_FILTER;
+  });
+
+  const valOf = (a, key) => {
+    const c = getSliderCosts(a);
+    switch (key) {
+      case 'union_pct': return a.metrics.union_pct;
+      case 'ged_perfect_pct': return a.metrics.ged_perfect_pct;
+      case 'type_perfect_pct': return a.metrics.type_perfect_pct;
+      case 'byte_perfect_pct': return a.metrics.byte_perfect_pct;
+      case 'code_extracted_pct': return a.metrics.code_extracted_pct;
+      case 'recompiled_pct': return a.metrics.recompiled_pct;
+      case 'time_spent': return a.performance.effective_gpu_seconds_total;
+      case 'mean_wall': return a.performance.mean_wall_seconds;
+      case 'gpu_s': return a.performance.gpu_seconds_per_task;
+      case 'tok_s': return a.performance.agg_decode_tok_s;
+      case 'wh': return a.power_and_cost.wh_per_task;
+      case 'tco_task': return c.tcoTask;
+      case 'tco_solved': return c.tcoSolved ?? 9999;
+      default: return a.metrics.union_pct;
+    }
+  };
+
+  filtered.sort((a, b) => (valOf(a, SORT_KEY) - valOf(b, SORT_KEY)) * SORT_DIR);
+
+  const cols = [
+    { key: null, label: 'Model Arm' },
+    { key: null, label: 'Ctx' },
+    { key: 'union_pct', label: 'Union %' },
+    { key: 'ged_perfect_pct', label: 'GED=0 %' },
+    { key: 'type_perfect_pct', label: 'Type=1 %' },
+    { key: 'byte_perfect_pct', label: 'Byte=1 %' },
+    { key: 'code_extracted_pct', label: 'Code %' },
+    { key: 'recompiled_pct', label: 'Recomp %' },
+    { key: 'time_spent', label: 'Time Spent' },
+    { key: 'mean_wall', label: 'Wall/Task' },
+    { key: 'gpu_s', label: 'GPU-s/Task' },
+    { key: 'tok_s', label: 'Tok/s' },
+    { key: 'wh', label: 'Wh/Task' },
+    { key: 'tco_task', label: 'TCO $/Task' },
+    { key: 'tco_solved', label: 'TCO $/Solved' },
+    { key: null, label: 'Rel vs 1×' },
+  ];
+
+  const activeCol = cols.find(c => c.key === SORT_KEY);
+  document.getElementById('table-sort-indicator').textContent =
+    `Sorted by: ${activeCol ? activeCol.label : 'Union %'} ${SORT_DIR < 0 ? '↓' : '↑'}`;
+
+  document.getElementById('tbl-main').innerHTML = `
+    <thead><tr>
+      ${cols.map(c => {
+        if (!c.key) return `<th>${c.label}</th>`;
+        const isAct = c.key === SORT_KEY;
+        const arrow = isAct ? (SORT_DIR < 0 ? ' ↓' : ' ↑') : '';
+        return `<th class="sortable ${isAct ? 'sort-active' : ''}" onclick="setSort('${c.key}')">${c.label}${arrow}</th>`;
+      }).join('')}
+    </tr></thead>
+    <tbody>
+      ${filtered.map(a => {
+        const c = getSliderCosts(a);
+        const isP = paretoSet.has(a.arm_id);
+        const rel = (d1Cps && c.tcoSolved) ? (c.tcoSolved / d1Cps).toFixed(2) + '×' : '—';
+        return `<tr class="${isP ? 'row-pareto' : ''}">
+          <td>
+            <span class="swatch" style="background:${armColor(a)}"></span>
+            <strong style="color:var(--ink)">${a.display_name}</strong>
+            ${isP ? '<span class="badge badge-pareto" style="margin-left:6px">Pareto</span>' : ''}
+          </td>
+          <td class="mono">${a.max_context_configured ? Math.round(a.max_context_configured / 1024) + 'K' : '—'}</td>
+          <td class="mono strong-val">${a.metrics.union_pct.toFixed(1)}%</td>
+          <td class="mono">${a.metrics.ged_perfect_pct.toFixed(1)}%</td>
+          <td class="mono">${a.metrics.type_perfect_pct.toFixed(1)}%</td>
+          <td class="mono">${a.metrics.byte_perfect_pct.toFixed(1)}%</td>
+          <td class="mono">${a.metrics.code_extracted_pct.toFixed(1)}%</td>
+          <td class="mono">${a.metrics.recompiled_pct.toFixed(1)}%</td>
+          <td class="mono strong-val">${fmtDur(a.performance.effective_gpu_seconds_total)}</td>
+          <td class="mono">${a.performance.mean_wall_seconds.toFixed(1)}s</td>
+          <td class="mono">${a.performance.gpu_seconds_per_task.toFixed(1)}s</td>
+          <td class="mono">${a.performance.agg_decode_tok_s.toFixed(1)}</td>
+          <td class="mono">${a.power_and_cost.wh_per_task.toFixed(3)}</td>
+          <td class="mono">${fmtUsd(c.tcoTask, 5)}</td>
+          <td class="mono ${isP ? 'good-val' : 'strong-val'}">${fmtUsd(c.tcoSolved, 4)}</td>
+          <td class="mono">${rel}</td>
+        </tr>`;
+      }).join('')}
+    </tbody>`;
+
+  // 14x14 H2H Matrix sorted by Union % descending
+  const ranked = [...allArms].sort((a, b) => b.metrics.union_pct - a.metrics.union_pct);
+  const h2h = d.head_to_head || {};
+  document.getElementById('tbl-h2h').innerHTML = `
+    <thead><tr><th>Row \\ Col</th>${ranked.map(a => `<th>${a.short_name}</th>`).join('')}</tr></thead>
+    <tbody>
+      ${ranked.map(a => `<tr>
+        <td><span class="swatch" style="background:${armColor(a)}"></span><strong style="color:var(--ink)">${a.short_name}</strong></td>
+        ${ranked.map(b => {
+          const cell = (h2h[a.arm_id] || {})[b.arm_id] || { both: 0, a_only: 0, b_only: 0 };
+          if (a.arm_id === b.arm_id) return `<td class="mono h2h-diag">${cell.both}</td>`;
+          const diff = cell.a_only - cell.b_only;
+          const alpha = Math.min(0.24, Math.abs(diff) / 140);
+          const bg = diff > 0 ? `rgba(5, 150, 105, ${alpha.toFixed(3)})` : (diff < 0 ? `rgba(220, 38, 38, ${alpha.toFixed(3)})` : 'transparent');
+          return `<td class="mono" style="background:${bg}">${cell.both} <span style="color:var(--emerald)">+${cell.a_only}</span>/<span style="color:var(--crimson)">-${cell.b_only}</span></td>`;
+        }).join('')}
+      </tr>`).join('')}
+    </tbody>`;
+
+  // Combined 14 + 17 Official Baselines Leaderboard
+  const combined = [
+    ...allArms.map(a => ({
+      name: a.display_name,
+      ver: a.quantization.split(' ')[0],
+      union: a.metrics.union_pct,
+      ged: a.metrics.ged_perfect_pct,
+      tm: a.metrics.type_perfect_pct,
+      bm: a.metrics.byte_perfect_pct,
+      ours: true,
+      color: armColor(a),
+      isPareto: paretoSet.has(a.arm_id),
+    })),
+    ...(d.baselines || []).map(b => ({
+      name: b.decompiler,
+      ver: b.version,
+      union: b.union_pct,
+      ged: b.ged_perfect_pct,
+      tm: b.type_perfect_pct,
+      bm: b.byte_perfect_pct,
+      ours: false,
+    }))
+  ].sort((a, b) => b.union - a.union);
+
+  document.getElementById('tbl-baselines').innerHTML = `
+    <thead><tr><th>Rank</th><th>Decompiler / Model</th><th>Version / Quant</th><th>Union %</th><th>GED=0 %</th><th>Type=1 %</th><th>Byte=1 %</th></tr></thead>
+    <tbody>
+      ${combined.map((r, i) => `<tr class="${r.ours ? 'row-ours' : ''}">
+        <td class="mono" style="text-align:left">${i + 1}</td>
+        <td style="text-align:left">
+          ${r.ours ? `<span class="swatch" style="background:${r.color}"></span><strong style="color:var(--ink)">${r.name}</strong> <span class="badge badge-arch">DGX Spark</span>` : r.name}
+          ${r.isPareto ? ' <span class="badge badge-pareto">Pareto</span>' : ''}
+        </td>
+        <td class="mono" style="color:var(--muted)">${r.ver}</td>
+        <td class="mono ${r.ours ? 'strong-val' : ''}">${r.union.toFixed(1)}%</td>
+        <td class="mono">${r.ged.toFixed(1)}%</td>
+        <td class="mono">${r.tm.toFixed(1)}%</td>
+        <td class="mono">${r.bm.toFixed(1)}%</td>
+      </tr>`).join('')}
+    </tbody>`;
+}
+
+function setParetoMode(mode) {
+  PARETO_MODE = mode;
+  ['task', 'solved', 'time'].forEach(m => document.getElementById('px-' + m).classList.toggle('active', m === mode));
+  if (DATA) renderParetoChart(DATA);
+}
+
+function setParetoScale(scale) {
+  PARETO_SCALE = scale;
+  document.getElementById('ps-log').classList.toggle('active', scale === 'logarithmic');
+  document.getElementById('ps-lin').classList.toggle('active', scale === 'linear');
+  if (DATA) renderParetoChart(DATA);
+}
+
+function setAccView(view) {
+  ACC_VIEW = view;
+  document.getElementById('acc-all').classList.toggle('active', view === 'all');
+  document.getElementById('acc-ours').classList.toggle('active', view === 'ours');
+  if (DATA) renderAccuracyChart(DATA);
+}
+
+function setFilter(f, btn) {
+  ACTIVE_FILTER = f;
+  document.querySelectorAll('#family-filters .filter-pill').forEach(b => b.classList.remove('active'));
+  if (btn) btn.classList.add('active');
+  if (DATA) renderTables(DATA);
+}
+
+function setSort(key) {
+  if (SORT_KEY === key) SORT_DIR = -SORT_DIR;
+  else {
+    SORT_KEY = key;
+    SORT_DIR = (key === 'tco_task' || key === 'tco_solved' || key === 'time_spent' || key === 'mean_wall' || key === 'gpu_s' || key === 'wh') ? 1 : -1;
+  }
+  if (DATA) renderTables(DATA);
+}
+
+function resetSliders() {
+  document.getElementById('sl-elec').value = '0.15';
+  document.getElementById('sl-capex').value = '0.30';
+  document.getElementById('sl-cloud').value = '1.50';
+  recalcAll();
+}
+
+function recalcAll() {
+  document.getElementById('val-elec').textContent = '$' + parseFloat(document.getElementById('sl-elec').value).toFixed(2) + '/kWh';
+  document.getElementById('val-capex').textContent = '$' + parseFloat(document.getElementById('sl-capex').value).toFixed(2) + '/hr';
+  document.getElementById('val-cloud').textContent = '$' + parseFloat(document.getElementById('sl-cloud').value).toFixed(2) + '/hr';
+  if (!DATA) return;
+  renderHeaderAndKPIs(DATA);
+  renderParetoChart(DATA);
+  renderDoryChart(DATA);
+  renderQuantChart(DATA);
+  renderTables(DATA);
+}
+
+function renderAll(d) {
+  DATA = d;
+  const dt = new Date((d.updated_at || Date.now() / 1000) * 1000);
+  document.getElementById('footer-updated').textContent = 'Snapshot: ' + dt.toISOString().slice(0, 16).replace('T', ' ') + ' UTC';
+  renderHeaderAndKPIs(d);
+  renderParetoChart(d);
+  renderEnsembleChart(d);
+  renderAccuracyChart(d);
+  renderDoryChart(d);
+  renderQuantChart(d);
+  renderEnergyChart(d);
+  renderStratifiedCharts(d);
+  renderTables(d);
+}
+
+async function init() {
+  if (window.EMBEDDED_SNAPSHOT) {
+    document.getElementById('mode-text').textContent = 'Published Dataset · 3,500 Evals';
+    renderAll(window.EMBEDDED_SNAPSHOT);
+    return;
+  }
+  document.getElementById('mode-dot').classList.add('live');
+  async function poll() {
+    try {
+      const res = await fetch('/api/summary');
+      const d = await res.json();
+      document.getElementById('mode-text').textContent = 'Live · ' + new Date().toLocaleTimeString();
+      renderAll(d);
+    } catch (e) {
+      document.getElementById('mode-text').textContent = 'Reconnecting…';
+    }
+  }
+  await poll();
+  LIVE_TIMER = setInterval(poll, 10000);
+}
+
+init();
+</script>
+</body>
+</html>

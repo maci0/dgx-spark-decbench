@@ -1,0 +1,34 @@
+{
+  "arm_id": "neutrino-2",
+  "base_url": "http://192.168.0.211:8005/v1",
+  "served_model_name": "neutrino-2",
+  "max_model_len": 131072,
+  "probed_at": 1798309100.6319883,
+  "models_api_raw": {
+    "id": "neutrino-2",
+    "object": "model",
+    "owned_by": "fermion-research",
+    "context_window": 131072,
+    "context_length": 131072,
+    "max_model_len": 131072
+  },
+  "smoke_test": {
+    "latency_s": 8.554,
+    "prompt_tokens": 107,
+    "completion_tokens": 424,
+    "decode_tok_s": 49.57,
+    "has_reasoning_content": true,
+    "content_preview": "Assuming the code uses 32-bit registers/arguments in the order EDI then ESI, a reasonable decompilation is:\n\n```c\nint sub_1000(int a, int b) {\n    return a * b + 7;\n}\n```\n\nEquivalently:\n\n```c\nint sub_",
+    "tool_calling_ok": true,
+    "tool_call_preview": [
+      {
+        "id": "call_b4ecc2d3f7ff4f69bed86feb",
+        "type": "function",
+        "function": {
+          "name": "inspect_binary",
+          "arguments": "{\"args\": [\"target.bin\"], \"tool\": \"file\"}"
+        }
+      }
+    ]
+  }
+}

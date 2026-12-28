@@ -1,0 +1,12 @@
+{
+  "arm_id": "neutrino-2",
+  "state": "completed",
+  "concurrency": 1,
+  "completed": 250,
+  "total": 250,
+  "active_tasks": [],
+  "last_completed_task": null,
+  "run_started_at": 1798343068.8889287,
+  "updated_at": 1798343272.4822094,
+  "pid": 761657
+}

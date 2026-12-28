@@ -1,0 +1,51 @@
+{
+  "arm_id": "dory2-4b-nvfp4-3x",
+  "base_url": "http://192.168.0.212:8002/v1",
+  "served_model_name": "nvidia/NVIDIA-Nemotron-Labs-Dory2.0-4B-NVFP4",
+  "max_model_len": 262144,
+  "probed_at": 1798309096.1001415,
+  "models_api_raw": {
+    "id": "nvidia/NVIDIA-Nemotron-Labs-Dory2.0-4B-NVFP4",
+    "object": "model",
+    "created": 1798309070,
+    "owned_by": "vllm",
+    "root": "nvidia/NVIDIA-Nemotron-Labs-Dory2.0-4B-NVFP4",
+    "parent": null,
+    "max_model_len": 262144,
+    "permission": [
+      {
+        "id": "modelperm-b64a3df5fb1b8430",
+        "object": "model_permission",
+        "created": 1798309070,
+        "allow_create_engine": false,
+        "allow_sampling": true,
+        "allow_logprobs": true,
+        "allow_search_indices": false,
+        "allow_view": true,
+        "allow_fine_tuning": false,
+        "organization": "*",
+        "group": null,
+        "is_blocking": false
+      }
+    ]
+  },
+  "smoke_test": {
+    "latency_s": 23.724,
+    "prompt_tokens": 97,
+    "completion_tokens": 1024,
+    "decode_tok_s": 43.16,
+    "has_reasoning_content": true,
+    "content_preview": "",
+    "tool_calling_ok": true,
+    "tool_call_preview": [
+      {
+        "id": "chatcmpl-tool-9968c8112d7cdbfe",
+        "type": "function",
+        "function": {
+          "name": "inspect_binary",
+          "arguments": "{\"tool\": \"file\", \"args\": [\"target.bin\"]}"
+        }
+      }
+    ]
+  }
+}

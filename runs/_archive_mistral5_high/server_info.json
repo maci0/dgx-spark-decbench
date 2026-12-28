@@ -1,0 +1,51 @@
+{
+  "arm_id": "mistral-5-nano-mxfp4",
+  "base_url": "http://192.168.0.211:8004/v1",
+  "served_model_name": "nemochonk-nano",
+  "max_model_len": 1048576,
+  "probed_at": 1798345380.3748162,
+  "models_api_raw": {
+    "id": "nemochonk-nano",
+    "object": "model",
+    "created": 1798345368,
+    "owned_by": "vllm",
+    "root": "/model",
+    "parent": null,
+    "max_model_len": 1048576,
+    "permission": [
+      {
+        "id": "modelperm-88e8359793a96305",
+        "object": "model_permission",
+        "created": 1798345368,
+        "allow_create_engine": false,
+        "allow_sampling": true,
+        "allow_logprobs": true,
+        "allow_search_indices": false,
+        "allow_view": true,
+        "allow_fine_tuning": false,
+        "organization": "*",
+        "group": null,
+        "is_blocking": false
+      }
+    ]
+  },
+  "smoke_test": {
+    "latency_s": 10.821,
+    "prompt_tokens": 83,
+    "completion_tokens": 506,
+    "decode_tok_s": 46.76,
+    "has_reasoning_content": true,
+    "content_preview": "```c\nint sub_1000(int a, int b)\n{\n    return a * b + 7;\n}\n```",
+    "tool_calling_ok": true,
+    "tool_call_preview": [
+      {
+        "id": "q3Q9tUrzy",
+        "type": "function",
+        "function": {
+          "name": "inspect_binary",
+          "arguments": "{\"tool\": \"file\", \"args\": [\"target.bin\"]}"
+        }
+      }
+    ]
+  }
+}

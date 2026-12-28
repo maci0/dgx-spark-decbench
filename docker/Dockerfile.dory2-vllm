@@ -1,0 +1,20 @@
+FROM vllm/vllm-openai:cu130-nightly
+
+# Install NVIDIA's Dory2.0 vLLM branch (PR #69214) using precompiled aarch64 C++/CUDA binaries
+# from its base commit (0b5a44fe08c86883a71223ec2920865ca5c1a227) — all Dory2.0 additions are pure Python/Triton.
+ENV VLLM_USE_PRECOMPILED=1
+ENV VLLM_PRECOMPILED_WHEEL_COMMIT=0b5a44fe08c86883a71223ec2920865ca5c1a227
+
+RUN apt-get update && apt-get install -y --no-install-recommends git && rm -rf /var/lib/apt/lists/* \
+    && pip install --no-cache-dir setuptools_rust setuptools_scm packaging wheel ninja \
+    && pip install --no-cache-dir --no-build-isolation --no-deps "git+https://github.com/fladhak/vllm.git@dory2-rebase-20261103" \
+    && python3 -c "import vllm; from vllm.transformers_utils.configs.dory2 import Dory2Config; print('Dory2 vLLM ready:', vllm.__version__)"
+
+# Align pure-Python runtime deps with vLLM 0.23.1 (keeping cu130 torch/triton untouched)
+RUN pip install --no-cache-dir \
+      -r https://raw.githubusercontent.com/fladhak/vllm/dory2-rebase-20261103/requirements/common.txt \
+      "flashinfer-python==0.7.2.post1" \
+      "nvidia-cudnn-frontend>=1.31.0" \
+      "nvidia-cutlass-dsl[cu13]==4.8.0" \
+      "quack-kernels==0.6.5" \
+    && python3 -c "import orjson, xgrammar, transformers, flashinfer, quack, vllm; from vllm.transformers_utils.configs.dory2 import Dory2Config; print('All Dory2 deps verified OK:', flashinfer.__version__)"

@@ -1,0 +1,21 @@
+{
+  "arm_id": "neutrino-2",
+  "state": "running",
+  "concurrency": 8,
+  "completed": 123,
+  "total": 250,
+  "active_tasks": [
+    "123__bin_104.elf__0x7dd0",
+    "124__bin_105.elf__0x52d6",
+    "125__bin_106.elf__0x62700",
+    "126__bin_107.elf__0x4ff0",
+    "127__bin_108.elf__0x18c0",
+    "128__bin_109.elf__0x9449",
+    "129__bin_110.elf__0x8003eec",
+    "130__bin_111.elf__0x800318e"
+  ],
+  "last_completed_task": "121__bin_102.elf__0x5480",
+  "run_started_at": 1798295071.6818962,
+  "updated_at": 1798302035.8830519,
+  "pid": 737804
+}

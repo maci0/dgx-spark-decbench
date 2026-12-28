@@ -1,0 +1,12 @@
+{
+  "arm_id": "gemma-4-26b-a4b-nvfp4",
+  "state": "completed",
+  "concurrency": 6,
+  "completed": 250,
+  "total": 250,
+  "active_tasks": [],
+  "last_completed_task": null,
+  "run_started_at": 1798390046.8630307,
+  "updated_at": 1798395754.8407204,
+  "pid": 2975682
+}

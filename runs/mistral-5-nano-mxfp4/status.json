@@ -1,0 +1,12 @@
+{
+  "arm_id": "mistral-5-nano-mxfp4",
+  "state": "completed",
+  "concurrency": 4,
+  "completed": 250,
+  "total": 250,
+  "active_tasks": [],
+  "last_completed_task": null,
+  "run_started_at": 1798346400.1437912,
+  "updated_at": 1798374560.2513063,
+  "pid": 3872502
+}

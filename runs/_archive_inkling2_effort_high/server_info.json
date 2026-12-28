@@ -1,0 +1,36 @@
+{
+  "arm_id": "inkling-2-mini-nvfp4",
+  "base_url": "http://192.168.0.212:8006/v1",
+  "served_model_name": "thinkingmachines/Inkling-2-Mini",
+  "max_model_len": 1048576,
+  "probed_at": 1798341632.4691088,
+  "models_api_raw": {
+    "id": "thinkingmachines/Inkling-2-Mini",
+    "object": "model",
+    "created": 1798341614,
+    "owned_by": "sglang",
+    "root": "thinkingmachines/Inkling-2-Mini",
+    "parent": null,
+    "max_model_len": 1048576
+  },
+  "smoke_test": {
+    "latency_s": 16.688,
+    "prompt_tokens": 88,
+    "completion_tokens": 729,
+    "decode_tok_s": 43.68,
+    "has_reasoning_content": true,
+    "content_preview": "```c\nint sub_1000(int a, int b)\n{\n    return a * b + 7;\n}\n```\n\n`edi`/`esi` are the 32-bit first/second integer arguments; `eax` is the return value.",
+    "tool_calling_ok": true,
+    "tool_call_preview": [
+      {
+        "id": "call_c2434e951f6f47768b90abf0",
+        "index": 0,
+        "type": "function",
+        "function": {
+          "name": "inspect_binary",
+          "arguments": "{\"args\": [\"target.bin\"], \"tool\": \"file\"}"
+        }
+      }
+    ]
+  }
+}

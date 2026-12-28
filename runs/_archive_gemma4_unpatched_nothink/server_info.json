@@ -1,0 +1,36 @@
+{
+  "arm_id": "gemma-4-26b-a4b-nvfp4",
+  "base_url": "http://192.168.0.212:8010/v1",
+  "served_model_name": "nvidia/Gemma-4-26B-A4B-NVFP4",
+  "max_model_len": 262144,
+  "probed_at": 1798387846.3818643,
+  "models_api_raw": {
+    "id": "nvidia/Gemma-4-26B-A4B-NVFP4",
+    "object": "model",
+    "created": 1798387824,
+    "owned_by": "sglang",
+    "root": "nvidia/Gemma-4-26B-A4B-NVFP4",
+    "parent": null,
+    "max_model_len": 262144
+  },
+  "smoke_test": {
+    "latency_s": 21.522,
+    "prompt_tokens": 90,
+    "completion_tokens": 360,
+    "decode_tok_s": 16.73,
+    "has_reasoning_content": false,
+    "content_preview": "To decompile this assembly code, let's analyze the instructions step-by-step:\n\n### Step-by-Step Analysis:\n1.  **`0x1000: mov eax, edi`**: In the x86-64 calling convention (System V AMD64 ABI), the fir",
+    "tool_calling_ok": true,
+    "tool_call_preview": [
+      {
+        "id": "call_45708e5c01d54e5f8c6b12b8",
+        "index": 0,
+        "type": "function",
+        "function": {
+          "name": "inspect_binary",
+          "arguments": "{\"args\": [\"target.bin\"], \"tool\": \"file\"}"
+        }
+      }
+    ]
+  }
+}

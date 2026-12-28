@@ -1,0 +1,36 @@
+{
+  "arm_id": "qwen4-35b-a3b-nvfp4-mtp3",
+  "base_url": "http://192.168.0.211:8007/v1",
+  "served_model_name": "nvidia/Qwen4-35B-A3B-NVFP4",
+  "max_model_len": 1048576,
+  "probed_at": 1798374999.8340812,
+  "models_api_raw": {
+    "id": "nvidia/Qwen4-35B-A3B-NVFP4",
+    "object": "model",
+    "created": 1798374966,
+    "owned_by": "sglang",
+    "root": "nvidia/Qwen4-35B-A3B-NVFP4",
+    "parent": null,
+    "max_model_len": 1048576
+  },
+  "smoke_test": {
+    "latency_s": 32.601,
+    "prompt_tokens": 104,
+    "completion_tokens": 824,
+    "decode_tok_s": 25.28,
+    "has_reasoning_content": true,
+    "content_preview": "## Analysis\n\n| Address | Instruction | Effect |\n|---------|-------------|--------|\n| `0x1000` | `mov eax, edi` | `eax = arg1` (first integer param, per SysV AMD64 convention) |\n| `0x1002` | `imul eax,",
+    "tool_calling_ok": true,
+    "tool_call_preview": [
+      {
+        "id": "call_ea7322a476164ab387c175aa",
+        "index": 0,
+        "type": "function",
+        "function": {
+          "name": "inspect_binary",
+          "arguments": "{\"tool\": \"file\", \"args\": [\"target.bin\"]}"
+        }
+      }
+    ]
+  }
+}

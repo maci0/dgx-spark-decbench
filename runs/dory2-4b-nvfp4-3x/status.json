@@ -1,0 +1,12 @@
+{
+  "arm_id": "dory2-4b-nvfp4-3x",
+  "state": "completed",
+  "concurrency": 6,
+  "completed": 250,
+  "total": 250,
+  "active_tasks": [],
+  "last_completed_task": null,
+  "run_started_at": 1798309096.3264103,
+  "updated_at": 1798317999.1162393,
+  "pid": 119714
+}

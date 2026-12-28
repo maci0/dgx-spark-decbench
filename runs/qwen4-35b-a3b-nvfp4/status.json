@@ -1,0 +1,12 @@
+{
+  "arm_id": "qwen4-35b-a3b-nvfp4",
+  "state": "completed",
+  "concurrency": 4,
+  "completed": 250,
+  "total": 250,
+  "active_tasks": [],
+  "last_completed_task": null,
+  "run_started_at": 1798277643.5584927,
+  "updated_at": 1798286424.4703658,
+  "pid": 4112605
+}

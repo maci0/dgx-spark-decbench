@@ -1,0 +1,12 @@
+[package]
+name = "lb2-worker"
+version = "0.1.0"
+edition = "2024"
+
+[dependencies]
+anyhow = "1"
+clap = { version = "4", features = ["derive"] }
+lb2 = { package = "qwen4-lb2", path = "/home/maci/qwen4-lb2/build-opt" }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+tokenizers = { version = "1.0", features = ["regex"] }

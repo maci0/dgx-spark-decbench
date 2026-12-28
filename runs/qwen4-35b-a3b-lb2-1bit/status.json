@@ -1,0 +1,12 @@
+{
+  "arm_id": "qwen4-35b-a3b-lb2-1bit",
+  "state": "completed",
+  "concurrency": 1,
+  "completed": 250,
+  "total": 250,
+  "active_tasks": [],
+  "last_completed_task": null,
+  "run_started_at": 1798286431.8370159,
+  "updated_at": 1798289900.2724414,
+  "pid": 4034792
+}

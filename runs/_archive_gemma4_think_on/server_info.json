@@ -1,0 +1,36 @@
+{
+  "arm_id": "gemma-4-26b-a4b-nvfp4",
+  "base_url": "http://192.168.0.212:8010/v1",
+  "served_model_name": "nvidia/Gemma-4-26B-A4B-NVFP4",
+  "max_model_len": 262144,
+  "probed_at": 1798388969.79484,
+  "models_api_raw": {
+    "id": "nvidia/Gemma-4-26B-A4B-NVFP4",
+    "object": "model",
+    "created": 1798388930,
+    "owned_by": "sglang",
+    "root": "nvidia/Gemma-4-26B-A4B-NVFP4",
+    "parent": null,
+    "max_model_len": 262144
+  },
+  "smoke_test": {
+    "latency_s": 38.913,
+    "prompt_tokens": 93,
+    "completion_tokens": 920,
+    "decode_tok_s": 23.64,
+    "has_reasoning_content": true,
+    "content_preview": "Based on the x86-64 assembly provided (assuming the standard System V ABI where `edi` and `esi` are the first two integer arguments), here is the decompiled C code:\n\n```c\nint sub_1000(int a, int b) {\n",
+    "tool_calling_ok": true,
+    "tool_call_preview": [
+      {
+        "id": "call_49420cd626c049f9ae962641",
+        "index": 0,
+        "type": "function",
+        "function": {
+          "name": "inspect_binary",
+          "arguments": "{\"args\": [\"target.bin\"], \"tool\": \"file\"}"
+        }
+      }
+    ]
+  }
+}

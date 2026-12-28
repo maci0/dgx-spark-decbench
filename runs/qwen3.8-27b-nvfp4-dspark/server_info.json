@@ -1,0 +1,36 @@
+{
+  "arm_id": "qwen3.8-27b-nvfp4-dspark",
+  "base_url": "http://192.168.0.211:8008/v1",
+  "served_model_name": "nvidia/Qwen3.8-27B-NVFP4",
+  "max_model_len": 262144,
+  "probed_at": 1798400090.3654518,
+  "models_api_raw": {
+    "id": "nvidia/Qwen3.8-27B-NVFP4",
+    "object": "model",
+    "created": 1798400076,
+    "owned_by": "sglang",
+    "root": "nvidia/Qwen3.8-27B-NVFP4",
+    "parent": null,
+    "max_model_len": 262144
+  },
+  "smoke_test": {
+    "latency_s": 12.029,
+    "prompt_tokens": 121,
+    "completion_tokens": 425,
+    "decode_tok_s": 35.33,
+    "has_reasoning_content": true,
+    "content_preview": "\n\n```c\nint sub_1000(int a, int b) {\n    return a * b + 7;\n}\n```\n\n**Breakdown:**\n\n| Assembly | Meaning |\n|----------|---------|\n| `mov eax, edi` | Load first argument (`a`) into `eax` |\n| `imul eax, es",
+    "tool_calling_ok": true,
+    "tool_call_preview": [
+      {
+        "id": "call_49010668f1124b098fc62368",
+        "index": 0,
+        "type": "function",
+        "function": {
+          "name": "inspect_binary",
+          "arguments": "{\"tool\": \"file\", \"args\": [\"target.bin\"]}"
+        }
+      }
+    ]
+  }
+}

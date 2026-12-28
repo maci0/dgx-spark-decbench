@@ -1,0 +1,23 @@
+# Python / virtual environments
+.venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+
+# Upstream dataset & malware binaries (download via Noelo-Lab/decbench)
+data/
+
+# Third-party vendored repositories (pinned SHAs documented in METHODOLOGY.md)
+vendor/
+
+# Raw high-frequency telemetry & bulky per-turn traces (summarized in runs/*/records.jsonl, scores.jsonl & runs/summary.json)
+runs/telemetry/
+runs/*/traces/
+runs/_archive_*/traces/
+runs/summary.json.tmp
+*.tmp
+
+# Build artifacts & OS files
+tools/lb2_worker/target/
+.DS_Store
+*.log

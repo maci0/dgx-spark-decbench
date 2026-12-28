@@ -1,0 +1,51 @@
+{
+  "arm_id": "nemotron-3.5-lightning-30b-a3b-nvfp4",
+  "base_url": "http://192.168.0.212:8009/v1",
+  "served_model_name": "nvidia/NVIDIA-Nemotron-3.5-Lightning-30B-A3B-NVFP4",
+  "max_model_len": 1048576,
+  "probed_at": 1798374919.405142,
+  "models_api_raw": {
+    "id": "nvidia/NVIDIA-Nemotron-3.5-Lightning-30B-A3B-NVFP4",
+    "object": "model",
+    "created": 1798374909,
+    "owned_by": "vllm",
+    "root": "nvidia/NVIDIA-Nemotron-3.5-Lightning-30B-A3B-NVFP4",
+    "parent": null,
+    "max_model_len": 1048576,
+    "permission": [
+      {
+        "id": "modelperm-a856260789aff293",
+        "object": "model_permission",
+        "created": 1798374909,
+        "allow_create_engine": false,
+        "allow_sampling": true,
+        "allow_logprobs": true,
+        "allow_search_indices": false,
+        "allow_view": true,
+        "allow_fine_tuning": false,
+        "organization": "*",
+        "group": null,
+        "is_blocking": false
+      }
+    ]
+  },
+  "smoke_test": {
+    "latency_s": 9.219,
+    "prompt_tokens": 97,
+    "completion_tokens": 1024,
+    "decode_tok_s": 111.08,
+    "has_reasoning_content": true,
+    "content_preview": "",
+    "tool_calling_ok": true,
+    "tool_call_preview": [
+      {
+        "id": "chatcmpl-tool-b38f6ca92b528965",
+        "type": "function",
+        "function": {
+          "name": "inspect_binary",
+          "arguments": "{\"tool\": \"file\", \"args\": [\"target.bin\"]}"
+        }
+      }
+    ]
+  }
+}

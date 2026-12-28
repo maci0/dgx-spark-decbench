@@ -1,0 +1,36 @@
+{
+  "arm_id": "qwen3.8-27b-nvfp4-dspark",
+  "base_url": "http://192.168.0.211:8008/v1",
+  "served_model_name": "nvidia/Qwen3.8-27B-NVFP4",
+  "max_model_len": 262144,
+  "probed_at": 1798397821.4996424,
+  "models_api_raw": {
+    "id": "nvidia/Qwen3.8-27B-NVFP4",
+    "object": "model",
+    "created": 1798397778,
+    "owned_by": "sglang",
+    "root": "nvidia/Qwen3.8-27B-NVFP4",
+    "parent": null,
+    "max_model_len": 262144
+  },
+  "smoke_test": {
+    "latency_s": 41.355,
+    "prompt_tokens": 133,
+    "completion_tokens": 1021,
+    "decode_tok_s": 24.69,
+    "has_reasoning_content": true,
+    "content_preview": "\n\n```c\nint sub_1000(int a, int b) {\n    return a * b + 7;\n}\n```\n\nIf you want to preserve exact 32-bit wraparound behavior:\n\n```c\n#include <stdint.h>\n\nint32_t sub_1000(int32_t a, int32_t b) {\n    retur",
+    "tool_calling_ok": true,
+    "tool_call_preview": [
+      {
+        "id": "call_e138a152b30747b380d2ef5a",
+        "index": 0,
+        "type": "function",
+        "function": {
+          "name": "inspect_binary",
+          "arguments": "{\"tool\": \"file\", \"args\": [\"target.bin\"]}"
+        }
+      }
+    ]
+  }
+}

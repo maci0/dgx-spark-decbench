@@ -1,0 +1,12 @@
+{
+  "arm_id": "qwen3.8-27b-nvfp4-dspark",
+  "state": "completed",
+  "concurrency": 4,
+  "completed": 250,
+  "total": 250,
+  "active_tasks": [],
+  "last_completed_task": null,
+  "run_started_at": 1798429661.4157548,
+  "updated_at": 1798432937.4539337,
+  "pid": 3522740
+}

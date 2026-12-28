@@ -1,0 +1,12 @@
+{
+  "arm_id": "qwopus-3.6-27b-coder-nvfp4",
+  "state": "completed",
+  "concurrency": 4,
+  "completed": 250,
+  "total": 250,
+  "active_tasks": [],
+  "last_completed_task": null,
+  "run_started_at": 1798396875.5591788,
+  "updated_at": 1798420222.9752953,
+  "pid": 2079816
+}

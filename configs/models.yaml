@@ -1,0 +1,402 @@
+experiment:
+  name: "decbench-qwen4-vs-dory2-nvfp4"
+  dataset: "noelo-lab/decbench-dataset (sample-set, 250 functions across 223 binaries)"
+  evalkit_path: "data/evalkit/decbench-evalkit-sample-set"
+  ground_truth_path: "data/dataset-sample-set"
+  baselines_path: "data/sample-set/function_results.json"
+  seed: 42
+  max_agent_turns: 20
+  function_timeout_seconds: 600
+  max_completion_tokens: 8192
+
+hosts:
+  spark1:
+    ssh_host: "spark1"
+    ip: "192.168.0.211"
+    port: 8001
+    hardware: "NVIDIA DGX Spark (GB10 Blackwell SM121, 128GB Unified Memory)"
+    msrp_usd: 4000
+    tdp_watts: 170
+  spark2:
+    ssh_host: "spark2"
+    ip: "192.168.0.212"
+    port: 8002
+    hardware: "NVIDIA DGX Spark (GB10 Blackwell SM121, 128GB Unified Memory)"
+    msrp_usd: 4000
+    tdp_watts: 170
+
+models:
+  qwen4-35b-a3b-nvfp4:
+    display_name: "Qwen4-35B-A3B (NVFP4)"
+    short_name: "Qwen4-35B-A3B"
+    family: "qwen4"
+    hf_repo: "nvidia/Qwen4-35B-A3B-NVFP4"
+    quantization: "NVFP4 (W4A4 MoE experts, FP8 E4M3 n-gram table, BF16 spine)"
+    total_params_b: 35.0
+    active_params_b: 3.0
+    host: "spark1"
+    base_url: "http://192.168.0.211:8001/v1"
+    served_model_name: "nvidia/Qwen4-35B-A3B-NVFP4"
+    engine: "sglang"
+    docker_image: "lmsysorg/sglang:dev-cu13"
+    target_context_length: 1048576
+    native_max_context: 1048576
+    loop_count: null
+    concurrency: 4
+    sampling:
+      temperature: 1.0
+      top_p: 0.95
+      top_k: 20
+      max_tokens: 8192
+    extra_body:
+      chat_template_kwargs:
+        enable_thinking: true
+    color: "#38bdf8"
+
+  qwen4-35b-a3b-lb2-1bit:
+    display_name: "Qwen4-35B-A3B LB2 (1.0 bpp QAT)"
+    short_name: "Qwen4 LB2 1-bit"
+    family: "qwen4-lb2"
+    hf_repo: "local:qwen4-lb2/runs/v10-stage1 (maci0.github.io/qwen4-lb2-demo)"
+    quantization: "LittleBit-2 1.0 bpp dual-path QAT (v10-stage1, --fp16 --mixer12 --fp16-state --mtp 3)"
+    total_params_b: 35.0
+    active_params_b: 3.0
+    host: "spark1"
+    base_url: "local://spark1/qwen4-lb2"
+    served_model_name: "qwen4-lb2-v10-stage1"
+    engine: "lb2-rust-cuda-mtp3"
+    docker_image: "native:lb2-worker (CUDA + MTP-3)"
+    target_context_length: 32768
+    native_max_context: 1048576
+    loop_count: null
+    concurrency: 1
+    sampling:
+      temperature: 0.0
+      max_tokens: 2048
+    color: "#fb923c"
+
+  mistral-5-nano-mxfp4:
+    display_name: "Mistral 5 Nano 95B-A7B (MXFP4 + E32/MTP-3)"
+    short_name: "Mistral5 Nano"
+    family: "mistral5"
+    hf_repo: "mistralai/NemoChonk-Nano-95B-A7B-Preview"
+    quantization: "Native MXFP4 experts + E32 INT4-g32/MXFP8 trunk + MTP-3 (55.6 GiB, SM121 Humming)"
+    total_params_b: 95.2
+    active_params_b: 6.7
+    host: "spark1"
+    base_url: "http://192.168.0.211:8004/v1"
+    served_model_name: "nemochonk-nano"
+    engine: "vllm-mistral5-sm121"
+    docker_image: "vllm/vllm-omni:nightly-f6e0087788a977e906200deb77e2605f5a9ca5d1"
+    target_context_length: 1048576
+    native_max_context: 1048576
+    loop_count: null
+    concurrency: 4
+    sampling:
+      temperature: 1.0
+      top_p: 1.0
+      max_tokens: 16384
+    extra_body:
+      min_p: 0.005
+      reasoning_effort: "low"
+    color: "#22d3ee"
+
+  neutrino-2:
+    display_name: "Neutrino-2 26.4B (1.45 bpp)"
+    short_name: "Neutrino-2"
+    family: "neutrino2"
+    hf_repo: "FermionResearch/Neutrino-2"
+    quantization: "Fermion 1.45 bpp looped MoE (4.80 GB + 131 MB spec head + Fermion-KV)"
+    total_params_b: 26.4
+    active_params_b: 4.0
+    host: "spark1"
+    base_url: "http://192.168.0.211:8005/v1"
+    served_model_name: "neutrino-2"
+    engine: "fermion-serve"
+    docker_image: "native:fermion-research"
+    target_context_length: 131072
+    native_max_context: 131072
+    loop_count: null
+    concurrency: 3
+    sampling:
+      temperature: 1.0
+      top_p: 0.95
+      max_tokens: 8192
+    extra_body:
+      reasoning_effort: "medium"
+    color: "#f87171"
+
+  inkling-2-mini-nvfp4:
+    display_name: "Inkling-2-Mini 26B NVFP4 (3x Looped + DSpark)"
+    short_name: "Inkling2 Mini"
+    family: "inkling2"
+    hf_repo: "thinkingmachines/Inkling-2-Mini"
+    quantization: "Native NVFP4 (L0-19) / MXFP8 (L20-23) + DSpark-8 speculator (~20 GB)"
+    total_params_b: 26.4
+    active_params_b: 5.4
+    effective_layers: 48
+    host: "spark2"
+    base_url: "http://192.168.0.212:8006/v1"
+    served_model_name: "thinkingmachines/Inkling-2-Mini"
+    engine: "sglang-inkling2-dspark"
+    docker_image: "lmsysorg/sglang:inkling-2-mini"
+    target_context_length: 1048576
+    native_max_context: 1048576
+    loop_count: 3
+    concurrency: 4
+    sampling:
+      temperature: 1.0
+      top_p: 1.0
+      max_tokens: 16384
+    extra_body:
+      reasoning_effort: 0.4
+    color: "#eab308"
+
+  dory2-4b-nvfp4-1x:
+    display_name: "Dory2.0-4B NVFP4 (1x Loop)"
+    short_name: "Dory2 1x"
+    family: "dory2"
+    hf_repo: "nvidia/NVIDIA-Nemotron-Labs-Dory2.0-4B-NVFP4"
+    quantization: "NVFP4/MXFP8/BF16 mixed allocation (BF16 activations)"
+    total_params_b: 4.0
+    active_params_b: 4.0
+    effective_layers: 52
+    host: "spark2"
+    base_url: "http://192.168.0.212:8002/v1"
+    served_model_name: "nvidia/NVIDIA-Nemotron-Labs-Dory2.0-4B-NVFP4"
+    engine: "vllm-dory2"
+    docker_image: "dory2-vllm-spark:cu130"
+    target_context_length: 262144
+    native_max_context: 262144
+    loop_count: 1
+    kv_cache_mode: "per_loop"
+    use_self_spec: false
+    concurrency: 6
+    sampling:
+      temperature: 1.0
+      top_p: 0.95
+      max_tokens: 8192
+    extra_body:
+      vllm_xargs:
+        num_loops: 1
+    color: "#a78bfa"
+
+  dory2-4b-nvfp4-2x:
+    display_name: "Dory2.0-4B NVFP4 (2x Loop)"
+    short_name: "Dory2 2x"
+    family: "dory2"
+    hf_repo: "nvidia/NVIDIA-Nemotron-Labs-Dory2.0-4B-NVFP4"
+    quantization: "NVFP4/MXFP8/BF16 mixed allocation (BF16 activations)"
+    total_params_b: 4.0
+    active_params_b: 4.0
+    effective_layers: 76
+    host: "spark2"
+    base_url: "http://192.168.0.212:8002/v1"
+    served_model_name: "nvidia/NVIDIA-Nemotron-Labs-Dory2.0-4B-NVFP4"
+    engine: "vllm-dory2"
+    docker_image: "dory2-vllm-spark:cu130"
+    target_context_length: 262144
+    native_max_context: 262144
+    loop_count: 2
+    kv_cache_mode: "per_loop"
+    use_self_spec: true
+    concurrency: 6
+    sampling:
+      temperature: 1.0
+      top_p: 0.95
+      max_tokens: 8192
+    extra_body:
+      vllm_xargs:
+        num_loops: 2
+    color: "#34d399"
+
+  dory2-4b-nvfp4-3x:
+    display_name: "Dory2.0-4B NVFP4 (3x Loop)"
+    short_name: "Dory2 3x"
+    family: "dory2"
+    hf_repo: "nvidia/NVIDIA-Nemotron-Labs-Dory2.0-4B-NVFP4"
+    quantization: "NVFP4/MXFP8/BF16 mixed allocation (BF16 activations)"
+    total_params_b: 4.0
+    active_params_b: 4.0
+    effective_layers: 100
+    host: "spark2"
+    base_url: "http://192.168.0.212:8002/v1"
+    served_model_name: "nvidia/NVIDIA-Nemotron-Labs-Dory2.0-4B-NVFP4"
+    engine: "vllm-dory2"
+    docker_image: "dory2-vllm-spark:cu130"
+    target_context_length: 262144
+    native_max_context: 262144
+    loop_count: 3
+    kv_cache_mode: "per_loop"
+    use_self_spec: true
+    concurrency: 6
+    sampling:
+      temperature: 1.0
+      top_p: 0.95
+      max_tokens: 8192
+    extra_body:
+      vllm_xargs:
+        num_loops: 3
+    color: "#fbbf24"
+
+  dory2-4b-nvfp4-4x:
+    display_name: "Dory2.0-4B NVFP4 (4x Loop)"
+    short_name: "Dory2 4x"
+    family: "dory2"
+    hf_repo: "nvidia/NVIDIA-Nemotron-Labs-Dory2.0-4B-NVFP4"
+    quantization: "NVFP4/MXFP8/BF16 mixed allocation (BF16 activations)"
+    total_params_b: 4.0
+    active_params_b: 4.0
+    effective_layers: 124
+    host: "spark2"
+    base_url: "http://192.168.0.212:8002/v1"
+    served_model_name: "nvidia/NVIDIA-Nemotron-Labs-Dory2.0-4B-NVFP4"
+    engine: "vllm-dory2"
+    docker_image: "dory2-vllm-spark:cu130"
+    target_context_length: 262144
+    native_max_context: 262144
+    loop_count: 4
+    kv_cache_mode: "per_loop"
+    use_self_spec: true
+    concurrency: 6
+    sampling:
+      temperature: 1.0
+      top_p: 0.95
+      max_tokens: 8192
+    extra_body:
+      vllm_xargs:
+        num_loops: 4
+    color: "#f472b6"
+
+  qwen4-35b-a3b-nvfp4-mtp3:
+    display_name: "Qwen4-35B-A3B NVFP4 (MTP-3 Spec)"
+    short_name: "Qwen4 MTP-3"
+    family: "qwen4-mtp"
+    hf_repo: "nvidia/Qwen4-35B-A3B-NVFP4"
+    quantization: "NVFP4 W4A4 routed MoE + FP8 n-gram + BF16 + bundled MTP-3"
+    total_params_b: 35.0
+    active_params_b: 3.0
+    host: "spark1"
+    base_url: "http://192.168.0.211:8007/v1"
+    served_model_name: "nvidia/Qwen4-35B-A3B-NVFP4"
+    engine: "sglang-mtp3"
+    docker_image: "lmsysorg/sglang:dev-cu13"
+    target_context_length: 1048576
+    native_max_context: 1048576
+    loop_count: null
+    concurrency: 4
+    sampling:
+      temperature: 1.0
+      top_p: 0.95
+      top_k: 20
+      max_tokens: 8192
+    extra_body:
+      chat_template_kwargs:
+        enable_thinking: true
+    color: "#0ea5e9"
+
+  qwen3.8-27b-nvfp4-dspark:
+    display_name: "Qwen3.8-27B Dense NVFP4 (DSpark-7)"
+    short_name: "Qwen3.8 27B"
+    family: "qwen38-dense"
+    hf_repo: "nvidia/Qwen3.8-27B-NVFP4"
+    quantization: "NVFP4/FP8 ModelOpt dense 27B (21.9 GB) + RadixArk DSpark-7"
+    total_params_b: 27.0
+    active_params_b: 27.0
+    host: "spark1"
+    base_url: "http://192.168.0.211:8008/v1"
+    served_model_name: "nvidia/Qwen3.8-27B-NVFP4"
+    engine: "sglang-dspark"
+    docker_image: "lmsysorg/sglang:dev-cu13"
+    target_context_length: 262144
+    native_max_context: 262144
+    loop_count: null
+    concurrency: 4
+    sampling:
+      temperature: 1.0
+      top_p: 0.95
+      top_k: 20
+      max_tokens: 12288
+    extra_body:
+      chat_template_kwargs:
+        enable_thinking: true
+        reasoning_effort: "low"
+    color: "#6366f1"
+
+  nemotron-3.5-lightning-30b-a3b-nvfp4:
+    display_name: "Nemotron-3.5-Lightning 30B-A3B NVFP4 (DSpark-3)"
+    short_name: "Nemotron 3.5"
+    family: "nemotron35"
+    hf_repo: "nvidia/NVIDIA-Nemotron-3.5-Lightning-30B-A3B-NVFP4"
+    quantization: "NVFP4 Marlin MoE + Mamba-2 hybrid + FP8 KV + DSpark-3 (21.6 GB)"
+    total_params_b: 30.0
+    active_params_b: 3.0
+    host: "spark2"
+    base_url: "http://192.168.0.212:8009/v1"
+    served_model_name: "nvidia/NVIDIA-Nemotron-3.5-Lightning-30B-A3B-NVFP4"
+    engine: "vllm-nemotron35-dspark"
+    docker_image: "vllm/vllm-openai:v0.27.1"
+    target_context_length: 1048576
+    native_max_context: 1048576
+    loop_count: null
+    concurrency: 6
+    sampling:
+      temperature: 1.0
+      top_p: 0.95
+      max_tokens: 12288
+    extra_body: {}
+    color: "#84cc16"
+
+  gemma-4-26b-a4b-nvfp4:
+    display_name: "Gemma-4-26B-A4B NVFP4 (MoE)"
+    short_name: "Gemma4 26B"
+    family: "gemma4"
+    hf_repo: "nvidia/Gemma-4-26B-A4B-NVFP4"
+    quantization: "NVFP4 ModelOpt 128-expert MoE (18.8 GB, 3.8B active)"
+    total_params_b: 25.2
+    active_params_b: 3.8
+    host: "spark2"
+    base_url: "http://192.168.0.212:8010/v1"
+    served_model_name: "nvidia/Gemma-4-26B-A4B-NVFP4"
+    engine: "sglang-gemma4"
+    docker_image: "lmsysorg/sglang:dev-cu13"
+    target_context_length: 262144
+    native_max_context: 262144
+    loop_count: null
+    concurrency: 6
+    sampling:
+      temperature: 1.0
+      top_p: 0.95
+      top_k: 64
+      max_tokens: 12288
+    extra_body:
+      chat_template_kwargs:
+        enable_thinking: false
+    color: "#14b8a6"
+
+  qwopus-3.6-27b-coder-nvfp4:
+    display_name: "Qwopus3.6-27B-Coder NVFP4 (MTP-3)"
+    short_name: "Qwopus3.6 Coder"
+    family: "qwopus36-coder"
+    hf_repo: "maci0/Qwopus3.6-27B-Coder-abliterated-NVFP4"
+    quantization: "NVFP4 dense 27B Coder distill (maci0) + bundled MTP-3"
+    total_params_b: 27.0
+    active_params_b: 27.0
+    host: "spark2"
+    base_url: "http://192.168.0.212:8011/v1"
+    served_model_name: "maci0/Qwopus3.6-27B-Coder-abliterated-NVFP4"
+    engine: "sglang-mtp3"
+    docker_image: "lmsysorg/sglang:dev-cu13"
+    target_context_length: 262144
+    native_max_context: 262144
+    loop_count: null
+    concurrency: 4
+    sampling:
+      temperature: 1.0
+      top_p: 0.95
+      top_k: 20
+      max_tokens: 12288
+    extra_body:
+      chat_template_kwargs:
+        enable_thinking: true
+    color: "#ec4899"

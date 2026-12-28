@@ -1,0 +1,10 @@
+{
+  "arm_id": "qwen4-35b-a3b-lb2-1bit",
+  "engine": "lb2-rust-cuda-mtp3",
+  "model_dir": "/home/maci/qwen4-lb2/runs/v10-stage1",
+  "flags": "--fp16 --mixer12 --fp16-state --mtp 3",
+  "max_model_len": 32768,
+  "mean_decode_tok_s": 75.46,
+  "mean_mtp_accept_rate": 0.9287,
+  "probed_at": 1798289900.2722452
+}
