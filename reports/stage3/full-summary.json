@@ -1,0 +1,94 @@
+{
+  "qwen4": {
+    "kuna": {
+      "cases": 250,
+      "assembly_matches": 66,
+      "first_match_by_round": {
+        "0": 66
+      },
+      "model_calls": 0,
+      "incomplete_calls": 0,
+      "timed_out_calls": 0,
+      "calls_with_usage": 0,
+      "total_tokens": 0,
+      "summed_case_seconds": 43.07021672994597
+    },
+    "assembly+llm": {
+      "cases": 250,
+      "assembly_matches": 130,
+      "first_match_by_round": {
+        "1": 58,
+        "2": 50,
+        "3": 22
+      },
+      "model_calls": 584,
+      "incomplete_calls": 306,
+      "timed_out_calls": 0,
+      "calls_with_usage": 584,
+      "total_tokens": 1796080,
+      "summed_case_seconds": 26043.95297322885
+    },
+    "kuna+llm": {
+      "cases": 250,
+      "assembly_matches": 173,
+      "first_match_by_round": {
+        "0": 66,
+        "1": 51,
+        "2": 36,
+        "3": 20
+      },
+      "model_calls": 414,
+      "incomplete_calls": 207,
+      "timed_out_calls": 0,
+      "calls_with_usage": 414,
+      "total_tokens": 1331463,
+      "summed_case_seconds": 17910.366996698314
+    }
+  },
+  "gemma": {
+    "kuna": {
+      "cases": 250,
+      "assembly_matches": 66,
+      "first_match_by_round": {
+        "0": 66
+      },
+      "model_calls": 0,
+      "incomplete_calls": 0,
+      "timed_out_calls": 0,
+      "calls_with_usage": 0,
+      "total_tokens": 0,
+      "summed_case_seconds": 37.96518786097295
+    },
+    "assembly+llm": {
+      "cases": 250,
+      "assembly_matches": 89,
+      "first_match_by_round": {
+        "1": 56,
+        "2": 25,
+        "3": 8
+      },
+      "model_calls": 613,
+      "incomplete_calls": 165,
+      "timed_out_calls": 0,
+      "calls_with_usage": 613,
+      "total_tokens": 1594116,
+      "summed_case_seconds": 15049.59462851414
+    },
+    "kuna+llm": {
+      "cases": 250,
+      "assembly_matches": 125,
+      "first_match_by_round": {
+        "0": 66,
+        "1": 34,
+        "2": 21,
+        "3": 4
+      },
+      "model_calls": 463,
+      "incomplete_calls": 115,
+      "timed_out_calls": 0,
+      "calls_with_usage": 463,
+      "total_tokens": 1274331,
+      "summed_case_seconds": 10508.175877149013
+    }
+  }
+}

@@ -656,6 +656,22 @@
     .kpi-grid, .ablation-grid { grid-template-columns: 1fr; }
     .wrap { padding: 20px 14px 48px; }
   }
+  .stage3-chart { margin: 20px 0 0; max-width: 720px; }
+  .stage3-chart figcaption { font-weight: 600; margin-bottom: 10px; }
+  .stage3-chart dl { margin: 0; }
+  .stage3-chart dl > div {
+    display: grid;
+    grid-template-columns: minmax(0, 10rem) minmax(0, 1fr) 4rem;
+    align-items: center;
+    gap: 10px;
+    margin: 7px 0;
+  }
+  .stage3-chart dt { color: var(--ink-2); font-size: 0.85rem; }
+  .stage3-chart dd { margin: 0; }
+  .stage3-track { display: block; height: 9px; border-radius: 8px; background: #e2e8f0; }
+  .stage3-bar { display: block; height: 100%; border-radius: inherit; background: #64748b; }
+  .stage3-bar.best { background: #047857; }
+  .stage3-chart .stage3-value { text-align: right; font-variant-numeric: tabular-nums; font-size: 0.85rem; }
 </style>
 </head>
 <body>
@@ -835,9 +851,19 @@
       <div class="step-card">
         <span class="step-num">STAGE 3 · VERIFIER LOOP</span>
         <h3>Compiler feedback with a Kuna baseline</h3>
-        <p>On six synthetic GCC cases, Kuna alone matched <strong>2/6</strong> in 0.51 s. Kuna → Qwen4 matched <strong>3/6</strong> in 7 model calls, versus 1/6 in 12 calls from assembly alone. Gemma added zero matches over Kuna. <a href="https://github.com/maci0/dgx-spark-decbench/blob/main/reports/STAGE3_PILOT.md">Pilot method and results</a></p>
+        <p>Kuna → Qwen4 matched <strong>173/250 (69.2%)</strong>, gaining 43 matches over Qwen4 from assembly alone with 29% fewer model calls and 26% fewer tokens. Qwen4 added 51, 36, and 20 matches over the Kuna baseline in rounds 1, 2, and 3. <a href="https://github.com/maci0/dgx-spark-decbench/blob/main/reports/STAGE3_FULL.md">Full results and method</a></p>
       </div>
     </div>
+    <figure class="stage3-chart" aria-labelledby="stage3-figure-title">
+      <figcaption id="stage3-figure-title">Stage 3 · Exact disassembly matches across 250 benign GCC cases</figcaption>
+      <dl>
+          <div><dt>Kuna → Qwen4</dt><dd class="stage3-track" aria-hidden="true"><span class="stage3-bar best" style="width:69.2%"></span></dd><dd class="stage3-value">69.2%</dd></div>
+          <div><dt>Qwen4 from assembly</dt><dd class="stage3-track" aria-hidden="true"><span class="stage3-bar" style="width:52.0%"></span></dd><dd class="stage3-value">52.0%</dd></div>
+          <div><dt>Kuna → Gemma</dt><dd class="stage3-track" aria-hidden="true"><span class="stage3-bar" style="width:50.0%"></span></dd><dd class="stage3-value">50.0%</dd></div>
+          <div><dt>Gemma from assembly</dt><dd class="stage3-track" aria-hidden="true"><span class="stage3-bar" style="width:35.6%"></span></dd><dd class="stage3-value">35.6%</dd></div>
+          <div><dt>Kuna alone</dt><dd class="stage3-track" aria-hidden="true"><span class="stage3-bar" style="width:26.4%"></span></dd><dd class="stage3-value">26.4%</dd></div>
+      </dl>
+    </figure>
   </section>
 
   <!-- SECTION 3: SCALING, QUANTIZATION CLIFF & ENERGY -->
