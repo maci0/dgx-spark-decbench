@@ -44,3 +44,25 @@ Kuna → Mistral 5 Nano (3) → Qwen4 (2) achieved 217/250 exact matches with 40
 | Kuna → Mistral 5 Nano (3) → Qwen4 (2) → Gemma (1) | 217/250 | 440 | 1,401,983 |
 | Kuna → Qwen4 (2) → Gemma (1) → Mistral 5 Nano (3) | 217/250 | 607 | 1,907,123 |
 | Kuna → Qwen4 (2) → Mistral 5 Nano (3) → Gemma (1) | 217/250 | 557 | 1,779,705 |
+
+### Recommended stopping points
+
+- At most one million tokens, Kuna → Mistral 5 Nano with up to two rounds matched **199/250 (79.6%)** using **900,714 tokens**.
+- Kuna → Mistral 5 Nano with up to three rounds matched **210/250 (84.0%)** using **1,061,329 tokens**.
+- For maximum coverage, Kuna → Mistral 5 Nano (3) → Qwen4 (2) matched **217/250 (86.8%)** using **1,321,702 tokens**. Qwen4 added seven matches over Mistral.
+- Adding Gemma (1) to that pair used **80,281 more tokens and 33 more calls** for the same 217 matches. Allowing three rounds per model also returned 217 matches, using 1,675,999 tokens.
+- Qwen4 (2) → Mistral 5 Nano (3) matched the same 217 cases at **1,699,424 tokens**. Mistral (3) → Gemma (3) reached 214 matches at 1,351,306 tokens.
+
+## Live candidate handoff validation
+
+The live test reuses the same 250 cases, verifier, per-call cap of 1,536 tokens, and full-address assembly prompt. It runs a shared prefix of Kuna → Mistral (up to 3 rounds) → Qwen4 (up to 2) → Gemma (up to 1). Every model receives the preceding stage's latest compilable candidate and compiler feedback. A compile failure records diagnostics and preserves the last compilable candidate. Truncation and timeout consume a round. An exact match stops further calls on that case.
+
+The report compares Mistral with one, two, and three rounds, the Qwen4 fallback with one or two rounds, and the Gemma extension. The shared prefix makes the fallback measurements paired within this live run. The earlier replay measurements used independently generated outputs and can differ because of decoding variation as well as the updated prompt context.
+
+Run the full validation against the configured Spark services.
+
+```sh
+bash scripts/run_stage3_handoff.sh
+```
+
+The runner keeps restartable per-case checkpoints under `runs/stage3-handoff/` and writes `RESULTS.md` after all three stages validate.

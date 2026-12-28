@@ -24,3 +24,4 @@ tools/lb2_worker/target/
 
 # Full-scale Stage 3 local execution records
 runs/stage3-full/
+runs/stage3-handoff/
