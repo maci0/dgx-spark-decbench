@@ -2,8 +2,10 @@
 
 import json
 import sys
-from collections import Counter
+from collections import Counter, defaultdict
+from itertools import permutations, product
 from pathlib import Path
+from typing import TypedDict
 
 
 def summarize(directory: Path, label: str) -> dict:
@@ -35,6 +37,68 @@ def summarize(directory: Path, label: str) -> dict:
     return metrics
 
 
+class CascadeResult(TypedDict):
+    models: tuple[str, ...]
+    round_limits: tuple[int, ...]
+    matches: int
+    added_by_second: int
+    model_calls: int
+    total_tokens: int
+    summed_request_seconds: float
+    token_pareto: bool
+
+
+def replay_cascades(directory: Path, labels: list[str]) -> list[CascadeResult]:
+    """Replay exact-match early stopping using independent Kuna-first attempts."""
+    per_model = {}
+    for label in labels:
+        cases = defaultdict(list)
+        for shard in directory.glob(f"{label}-*.jsonl"):
+            for line in shard.read_text().splitlines():
+                row = json.loads(line)
+                if row["arm"] == "kuna+llm":
+                    cases[row["fixture"], row["optimization"]].append(row)
+        if len(cases) != 250:
+            raise ValueError(f"{label}: expected 250 cases for cascade replay")
+        per_model[label] = cases
+
+    results: list[CascadeResult] = []
+    orders = [()] + [(label,) for label in labels] + list(permutations(labels, 2))
+    case_keys = per_model[labels[0]].keys()
+    if any(cases.keys() != case_keys for cases in per_model.values()):
+        raise ValueError("Models have different case sets")
+    for order in orders:
+        for budgets in product(range(1, 4), repeat=len(order)):
+            matches = added = calls = tokens = 0
+            seconds = 0.0
+            for case in case_keys:
+                solved = any(row["round"] == 0 and row["status"] == "assembly_match"
+                             for row in per_model[labels[0]][case])
+                for index, (label, budget) in enumerate(zip(order, budgets, strict=True)):
+                    if solved:
+                        break
+                    attempts = [row for row in per_model[label][case] if 0 < row["round"] <= budget]
+                    solved = any(row["status"] == "assembly_match" for row in attempts)
+                    if index == 1:
+                        added += solved
+                    calls += len(attempts)
+                    tokens += sum((row["usage"] or {}).get("total_tokens", 0) for row in attempts)
+                    seconds += sum(row["wall_seconds"] for row in attempts)
+                matches += solved
+            results.append(dict(
+                models=order, round_limits=budgets, matches=matches, added_by_second=added,
+                model_calls=calls, total_tokens=tokens, summed_request_seconds=seconds, token_pareto=False,
+            ))
+    for result in results:
+        result["token_pareto"] = not any(
+            other["matches"] >= result["matches"]
+            and other["total_tokens"] <= result["total_tokens"]
+            and (other["matches"], other["total_tokens"]) != (result["matches"], result["total_tokens"])
+            for other in results
+        )
+    return sorted(results, key=lambda result: (result["total_tokens"], -result["matches"]))
+
+
 def report(results: dict[str, dict]) -> str:
     lines = [
         "# Full-scale Stage 3 results",
@@ -63,6 +127,9 @@ def report(results: dict[str, dict]) -> str:
 
 if __name__ == "__main__":
     directory = Path(sys.argv[1])
-    results = {label: summarize(directory, label) for label in ("qwen4", "gemma")}
+    labels = sys.argv[2:] or ["qwen4", "gemma"]
+    results = {label: summarize(directory, label) for label in labels}
+    cascades = replay_cascades(directory, labels)
+    (directory / "cascades.json").write_text(json.dumps(cascades, indent=2) + "\n")
     (directory / "RESULTS.md").write_text(report(results))
     print(json.dumps(results, indent=2))

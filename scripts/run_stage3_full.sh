@@ -42,6 +42,13 @@ run_arm() {
   ' _ '{}'
 }
 
+if [[ ${1:-} == mistral5 ]]; then
+  run_arm mistral5 "${STAGE3_MISTRAL_ENDPOINT:-http://192.168.0.211:8004/v1}" nemochonk-nano
+  python scripts/summarize_stage3.py "$output" qwen4 gemma mistral5 >"$output/summary.next"
+  mv "$output/summary.next" "$output/summary.json"
+  exit 0
+fi
+
 run_arm qwen4 "${STAGE3_QWEN_ENDPOINT:-http://192.168.0.211:8001/v1}" nvidia/Qwen4-35B-A3B-NVFP4 &
 qwen_pid=$!
 run_arm gemma "${STAGE3_GEMMA_ENDPOINT:-http://192.168.0.212:8010/v1}" nvidia/Gemma-4-26B-A4B-NVFP4 &

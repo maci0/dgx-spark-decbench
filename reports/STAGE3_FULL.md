@@ -16,3 +16,21 @@ Kuna → Qwen4 matched 173 cases (69.2%), gaining 43 matches over Qwen4 from ass
 | gemma | kuna+llm | 125/250 | 66 / 34 / 21 / 4 | 463 | 1,274,331 | 10,508.2 s |
 
 Counts by round show the first match per case. Round 0 is the Kuna baseline. Summed case time includes concurrent requests. See the JSON summary for timeout and token-coverage counts.
+
+## Two-model cascade replay
+
+The replay uses the measured Kuna-first attempts at each round budget. The second model runs on cases without a match and starts from the original Kuna candidate. Each row uses the same 250 cases. This measures complementarity under an exact-match verifier. Request times come from concurrent runs and are summed as a compute proxy.
+
+| Setup after Kuna | Round caps | Matches | Model calls | Tokens |
+|---|---:|---:|---:|---:|
+| Gemma | 1 | 100/250 | 184 | 491,683 |
+| Qwen4 | 2 | 153/250 | 317 | 1,027,723 |
+| Qwen4 | 3 | 173/250 | 414 | 1,331,463 |
+| Qwen4 → Gemma | 3 + 1 | 179/250 | 491 | 1,533,122 |
+| **Qwen4 → Gemma** | **3 + 2** | **184/250** | **562** | **1,721,790** |
+| Qwen4 → Gemma | 3 + 3 | 184/250 | 628 | 1,887,594 |
+| Gemma → Qwen4 | 3 + 3 | 184/250 | 765 | 2,278,962 |
+
+Qwen4 with two rounds matched 153 cases on about one million tokens. For the highest observed match rate, three Qwen4 rounds followed by at most two Gemma rounds reached 73.6%. The third Gemma round consumed 165,804 tokens without adding a match. Token counts are an inference-budget proxy. Energy and dollar cost depend on the deployment.
+
+[All replayed budgets and token Pareto flags](stage3/cascades.json). Mistral 5 Nano is in progress.
