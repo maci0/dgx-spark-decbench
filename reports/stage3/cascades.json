@@ -4,10 +4,13 @@
     "round_limits": [],
     "matches": 66,
     "added_by_second": 0,
+    "added_by_stage": [],
     "model_calls": 0,
     "total_tokens": 0,
     "summed_request_seconds": 0.0,
-    "token_pareto": true
+    "token_pareto": true,
+    "call_pareto": true,
+    "time_pareto": true
   },
   {
     "models": [
@@ -18,10 +21,15 @@
     ],
     "matches": 100,
     "added_by_second": 0,
+    "added_by_stage": [
+      34
+    ],
     "model_calls": 184,
     "total_tokens": 491683,
     "summed_request_seconds": 3996.8622182079125,
-    "token_pareto": true
+    "token_pareto": true,
+    "call_pareto": false,
+    "time_pareto": true
   },
   {
     "models": [
@@ -32,10 +40,15 @@
     ],
     "matches": 117,
     "added_by_second": 0,
+    "added_by_stage": [
+      51
+    ],
     "model_calls": 184,
     "total_tokens": 636326,
     "summed_request_seconds": 8929.11505670307,
-    "token_pareto": true
+    "token_pareto": true,
+    "call_pareto": true,
+    "time_pareto": false
   },
   {
     "models": [
@@ -46,10 +59,15 @@
     ],
     "matches": 121,
     "added_by_second": 0,
+    "added_by_stage": [
+      55
+    ],
     "model_calls": 334,
     "total_tokens": 920501,
     "summed_request_seconds": 7381.831548109942,
-    "token_pareto": true
+    "token_pareto": true,
+    "call_pareto": false,
+    "time_pareto": true
   },
   {
     "models": [
@@ -62,10 +80,16 @@
     ],
     "matches": 136,
     "added_by_second": 19,
+    "added_by_stage": [
+      51,
+      19
+    ],
     "model_calls": 317,
     "total_tokens": 985421,
     "summed_request_seconds": 11620.19472721609,
-    "token_pareto": true
+    "token_pareto": true,
+    "call_pareto": false,
+    "time_pareto": true
   },
   {
     "models": [
@@ -78,10 +102,16 @@
     ],
     "matches": 136,
     "added_by_second": 36,
+    "added_by_stage": [
+      34,
+      36
+    ],
     "model_calls": 334,
     "total_tokens": 1025074,
     "summed_request_seconds": 11761.433091976913,
-    "token_pareto": false
+    "token_pareto": false,
+    "call_pareto": false,
+    "time_pareto": false
   },
   {
     "models": [
@@ -92,10 +122,15 @@
     ],
     "matches": 153,
     "added_by_second": 0,
+    "added_by_stage": [
+      87
+    ],
     "model_calls": 317,
     "total_tokens": 1027723,
     "summed_request_seconds": 13685.02849602321,
-    "token_pareto": true
+    "token_pareto": true,
+    "call_pareto": true,
+    "time_pareto": true
   },
   {
     "models": [
@@ -106,10 +141,15 @@
     ],
     "matches": 125,
     "added_by_second": 0,
+    "added_by_stage": [
+      59
+    ],
     "model_calls": 463,
     "total_tokens": 1274331,
     "summed_request_seconds": 10470.21068928804,
-    "token_pareto": false
+    "token_pareto": false,
+    "call_pareto": false,
+    "time_pareto": true
   },
   {
     "models": [
@@ -122,10 +162,16 @@
     ],
     "matches": 163,
     "added_by_second": 10,
+    "added_by_stage": [
+      87,
+      10
+    ],
     "model_calls": 414,
     "total_tokens": 1280915,
     "summed_request_seconds": 15675.221668328246,
-    "token_pareto": true
+    "token_pareto": true,
+    "call_pareto": false,
+    "time_pareto": true
   },
   {
     "models": [
@@ -138,10 +184,16 @@
     ],
     "matches": 150,
     "added_by_second": 33,
+    "added_by_stage": [
+      51,
+      33
+    ],
     "model_calls": 431,
     "total_tokens": 1297268,
     "summed_request_seconds": 14001.056473331118,
-    "token_pareto": false
+    "token_pareto": false,
+    "call_pareto": false,
+    "time_pareto": false
   },
   {
     "models": [
@@ -152,10 +204,15 @@
     ],
     "matches": 173,
     "added_by_second": 0,
+    "added_by_stage": [
+      107
+    ],
     "model_calls": 414,
     "total_tokens": 1331463,
     "summed_request_seconds": 17867.29677996837,
-    "token_pareto": true
+    "token_pareto": true,
+    "call_pareto": true,
+    "time_pareto": true
   },
   {
     "models": [
@@ -168,10 +225,16 @@
     ],
     "matches": 163,
     "added_by_second": 63,
+    "added_by_stage": [
+      34,
+      63
+    ],
     "model_calls": 448,
     "total_tokens": 1365488,
     "summed_request_seconds": 16102.25387966304,
-    "token_pareto": false
+    "token_pareto": false,
+    "call_pareto": false,
+    "time_pareto": false
   },
   {
     "models": [
@@ -184,10 +247,16 @@
     ],
     "matches": 150,
     "added_by_second": 29,
+    "added_by_stage": [
+      55,
+      29
+    ],
     "model_calls": 463,
     "total_tokens": 1384669,
     "summed_request_seconds": 14279.7579701629,
-    "token_pareto": false
+    "token_pareto": false,
+    "call_pareto": false,
+    "time_pareto": false
   },
   {
     "models": [
@@ -200,10 +269,16 @@
     ],
     "matches": 170,
     "added_by_second": 17,
+    "added_by_stage": [
+      87,
+      17
+    ],
     "model_calls": 501,
     "total_tokens": 1510425,
     "summed_request_seconds": 17404.780613109266,
-    "token_pareto": false
+    "token_pareto": false,
+    "call_pareto": false,
+    "time_pareto": true
   },
   {
     "models": [
@@ -216,10 +291,16 @@
     ],
     "matches": 179,
     "added_by_second": 6,
+    "added_by_stage": [
+      107,
+      6
+    ],
     "model_calls": 491,
     "total_tokens": 1533122,
     "summed_request_seconds": 19499.254760879383,
-    "token_pareto": true
+    "token_pareto": true,
+    "call_pareto": true,
+    "time_pareto": true
   },
   {
     "models": [
@@ -232,10 +313,16 @@
     ],
     "matches": 152,
     "added_by_second": 35,
+    "added_by_stage": [
+      51,
+      35
+    ],
     "model_calls": 531,
     "total_tokens": 1557722,
     "summed_request_seconds": 16083.514984286245,
-    "token_pareto": false
+    "token_pareto": false,
+    "call_pareto": false,
+    "time_pareto": false
   },
   {
     "models": [
@@ -248,10 +335,16 @@
     ],
     "matches": 179,
     "added_by_second": 79,
+    "added_by_stage": [
+      34,
+      79
+    ],
     "model_calls": 535,
     "total_tokens": 1642907,
     "summed_request_seconds": 20078.07657169213,
-    "token_pareto": false
+    "token_pareto": false,
+    "call_pareto": false,
+    "time_pareto": false
   },
   {
     "models": [
@@ -264,10 +357,16 @@
     ],
     "matches": 170,
     "added_by_second": 49,
+    "added_by_stage": [
+      55,
+      49
+    ],
     "model_calls": 563,
     "total_tokens": 1687636,
     "summed_request_seconds": 18310.462464535027,
-    "token_pareto": false
+    "token_pareto": false,
+    "call_pareto": false,
+    "time_pareto": false
   },
   {
     "models": [
@@ -280,10 +379,16 @@
     ],
     "matches": 171,
     "added_by_second": 18,
+    "added_by_stage": [
+      87,
+      18
+    ],
     "model_calls": 581,
     "total_tokens": 1715031,
     "summed_request_seconds": 19096.911815100408,
-    "token_pareto": false
+    "token_pareto": false,
+    "call_pareto": false,
+    "time_pareto": false
   },
   {
     "models": [
@@ -296,10 +401,16 @@
     ],
     "matches": 184,
     "added_by_second": 11,
+    "added_by_stage": [
+      107,
+      11
+    ],
     "model_calls": 562,
     "total_tokens": 1721790,
     "summed_request_seconds": 21086.86447495842,
-    "token_pareto": true
+    "token_pareto": true,
+    "call_pareto": true,
+    "time_pareto": true
   },
   {
     "models": [
@@ -312,10 +423,16 @@
     ],
     "matches": 152,
     "added_by_second": 27,
+    "added_by_stage": [
+      59,
+      27
+    ],
     "model_calls": 588,
     "total_tokens": 1725686,
     "summed_request_seconds": 17235.62854229202,
-    "token_pareto": false
+    "token_pareto": false,
+    "call_pareto": false,
+    "time_pareto": false
   },
   {
     "models": [
@@ -328,10 +445,16 @@
     ],
     "matches": 184,
     "added_by_second": 11,
+    "added_by_stage": [
+      107,
+      11
+    ],
     "model_calls": 628,
     "total_tokens": 1887594,
     "summed_request_seconds": 22437.766460900573,
-    "token_pareto": false
+    "token_pareto": false,
+    "call_pareto": false,
+    "time_pareto": false
   },
   {
     "models": [
@@ -344,10 +467,16 @@
     ],
     "matches": 184,
     "added_by_second": 63,
+    "added_by_stage": [
+      55,
+      63
+    ],
     "model_calls": 643,
     "total_tokens": 1946369,
     "summed_request_seconds": 22102.749445837137,
-    "token_pareto": false
+    "token_pareto": false,
+    "call_pareto": false,
+    "time_pareto": false
   },
   {
     "models": [
@@ -360,10 +489,16 @@
     ],
     "matches": 171,
     "added_by_second": 46,
+    "added_by_stage": [
+      59,
+      46
+    ],
     "model_calls": 686,
     "total_tokens": 2023072,
     "summed_request_seconds": 21207.25251055014,
-    "token_pareto": false
+    "token_pareto": false,
+    "call_pareto": false,
+    "time_pareto": false
   },
   {
     "models": [
@@ -376,9 +511,15 @@
     ],
     "matches": 184,
     "added_by_second": 59,
+    "added_by_stage": [
+      59,
+      59
+    ],
     "model_calls": 765,
     "total_tokens": 2278962,
     "summed_request_seconds": 24974.007074962254,
-    "token_pareto": false
+    "token_pareto": false,
+    "call_pareto": false,
+    "time_pareto": false
   }
 ]

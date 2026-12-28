@@ -868,34 +868,51 @@
     <div class="figure-card" id="stage3-cascades">
       <div class="figure-top">
         <div>
-          <h3 class="figure-title">Stage 3 · Cascade accuracy versus inference tokens</h3>
+          <h3 class="figure-title">Stage 3 · Cascade accuracy versus inference budget</h3>
           <p>Replay on 250 benign GCC cases. Each fallback starts from Kuna's output and runs only on unmatched cases. Hover over a point for round limits and call counts.</p>
         </div>
       </div>
-      <div class="chart-box med"><canvas id="chart-stage3-cascades" role="img" aria-label="Exact assembly match rate versus model tokens for each Kuna-first cascade"></canvas></div>
+      <label>Budget measure
+        <select id="stage3-budget-metric">
+          <option value="tokens">Model tokens</option>
+          <option value="calls">Model calls</option>
+          <option value="time">Summed request time</option>
+        </select>
+      </label>
+      <div class="chart-box med"><canvas id="chart-stage3-cascades" role="img" aria-label="Exact assembly match rate versus inference budget for each Kuna-first cascade"></canvas></div>
       <p class="figure-caption"><strong>About 1M tokens:</strong> Kuna → Qwen4 with two rounds reached 153/250 (61.2%). <strong>Highest measured:</strong> Kuna → Qwen4 (3 rounds) → Gemma (2 rounds) reached 184/250 (73.6%) with 562 calls and 1.72M tokens. A third Gemma round added zero matches. Mistral 5 Nano is in progress.</p>
     </div>
-    <script type="application/json" id="stage3-cascade-data">[{"models":[],"round_limits":[],"matches":66,"added_by_second":0,"model_calls":0,"total_tokens":0,"summed_request_seconds":0.0,"token_pareto":true},{"models":["gemma"],"round_limits":[1],"matches":100,"added_by_second":0,"model_calls":184,"total_tokens":491683,"summed_request_seconds":3996.8622182079125,"token_pareto":true},{"models":["qwen4"],"round_limits":[1],"matches":117,"added_by_second":0,"model_calls":184,"total_tokens":636326,"summed_request_seconds":8929.11505670307,"token_pareto":true},{"models":["gemma"],"round_limits":[2],"matches":121,"added_by_second":0,"model_calls":334,"total_tokens":920501,"summed_request_seconds":7381.831548109942,"token_pareto":true},{"models":["qwen4","gemma"],"round_limits":[1,1],"matches":136,"added_by_second":19,"model_calls":317,"total_tokens":985421,"summed_request_seconds":11620.19472721609,"token_pareto":true},{"models":["gemma","qwen4"],"round_limits":[1,1],"matches":136,"added_by_second":36,"model_calls":334,"total_tokens":1025074,"summed_request_seconds":11761.433091976913,"token_pareto":false},{"models":["qwen4"],"round_limits":[2],"matches":153,"added_by_second":0,"model_calls":317,"total_tokens":1027723,"summed_request_seconds":13685.02849602321,"token_pareto":true},{"models":["gemma"],"round_limits":[3],"matches":125,"added_by_second":0,"model_calls":463,"total_tokens":1274331,"summed_request_seconds":10470.21068928804,"token_pareto":false},{"models":["qwen4","gemma"],"round_limits":[2,1],"matches":163,"added_by_second":10,"model_calls":414,"total_tokens":1280915,"summed_request_seconds":15675.221668328246,"token_pareto":true},{"models":["qwen4","gemma"],"round_limits":[1,2],"matches":150,"added_by_second":33,"model_calls":431,"total_tokens":1297268,"summed_request_seconds":14001.056473331118,"token_pareto":false},{"models":["qwen4"],"round_limits":[3],"matches":173,"added_by_second":0,"model_calls":414,"total_tokens":1331463,"summed_request_seconds":17867.29677996837,"token_pareto":true},{"models":["gemma","qwen4"],"round_limits":[1,2],"matches":163,"added_by_second":63,"model_calls":448,"total_tokens":1365488,"summed_request_seconds":16102.25387966304,"token_pareto":false},{"models":["gemma","qwen4"],"round_limits":[2,1],"matches":150,"added_by_second":29,"model_calls":463,"total_tokens":1384669,"summed_request_seconds":14279.7579701629,"token_pareto":false},{"models":["qwen4","gemma"],"round_limits":[2,2],"matches":170,"added_by_second":17,"model_calls":501,"total_tokens":1510425,"summed_request_seconds":17404.780613109266,"token_pareto":false},{"models":["qwen4","gemma"],"round_limits":[3,1],"matches":179,"added_by_second":6,"model_calls":491,"total_tokens":1533122,"summed_request_seconds":19499.254760879383,"token_pareto":true},{"models":["qwen4","gemma"],"round_limits":[1,3],"matches":152,"added_by_second":35,"model_calls":531,"total_tokens":1557722,"summed_request_seconds":16083.514984286245,"token_pareto":false},{"models":["gemma","qwen4"],"round_limits":[1,3],"matches":179,"added_by_second":79,"model_calls":535,"total_tokens":1642907,"summed_request_seconds":20078.07657169213,"token_pareto":false},{"models":["gemma","qwen4"],"round_limits":[2,2],"matches":170,"added_by_second":49,"model_calls":563,"total_tokens":1687636,"summed_request_seconds":18310.462464535027,"token_pareto":false},{"models":["qwen4","gemma"],"round_limits":[2,3],"matches":171,"added_by_second":18,"model_calls":581,"total_tokens":1715031,"summed_request_seconds":19096.911815100408,"token_pareto":false},{"models":["qwen4","gemma"],"round_limits":[3,2],"matches":184,"added_by_second":11,"model_calls":562,"total_tokens":1721790,"summed_request_seconds":21086.86447495842,"token_pareto":true},{"models":["gemma","qwen4"],"round_limits":[3,1],"matches":152,"added_by_second":27,"model_calls":588,"total_tokens":1725686,"summed_request_seconds":17235.62854229202,"token_pareto":false},{"models":["qwen4","gemma"],"round_limits":[3,3],"matches":184,"added_by_second":11,"model_calls":628,"total_tokens":1887594,"summed_request_seconds":22437.766460900573,"token_pareto":false},{"models":["gemma","qwen4"],"round_limits":[2,3],"matches":184,"added_by_second":63,"model_calls":643,"total_tokens":1946369,"summed_request_seconds":22102.749445837137,"token_pareto":false},{"models":["gemma","qwen4"],"round_limits":[3,2],"matches":171,"added_by_second":46,"model_calls":686,"total_tokens":2023072,"summed_request_seconds":21207.25251055014,"token_pareto":false},{"models":["gemma","qwen4"],"round_limits":[3,3],"matches":184,"added_by_second":59,"model_calls":765,"total_tokens":2278962,"summed_request_seconds":24974.007074962254,"token_pareto":false}]</script>
+    <script type="application/json" id="stage3-cascade-data">[{"models":[],"round_limits":[],"matches":66,"added_by_second":0,"added_by_stage":[],"model_calls":0,"total_tokens":0,"summed_request_seconds":0.0,"token_pareto":true,"call_pareto":true,"time_pareto":true},{"models":["gemma"],"round_limits":[1],"matches":100,"added_by_second":0,"added_by_stage":[34],"model_calls":184,"total_tokens":491683,"summed_request_seconds":3996.8622182079125,"token_pareto":true,"call_pareto":false,"time_pareto":true},{"models":["qwen4"],"round_limits":[1],"matches":117,"added_by_second":0,"added_by_stage":[51],"model_calls":184,"total_tokens":636326,"summed_request_seconds":8929.11505670307,"token_pareto":true,"call_pareto":true,"time_pareto":false},{"models":["gemma"],"round_limits":[2],"matches":121,"added_by_second":0,"added_by_stage":[55],"model_calls":334,"total_tokens":920501,"summed_request_seconds":7381.831548109942,"token_pareto":true,"call_pareto":false,"time_pareto":true},{"models":["qwen4","gemma"],"round_limits":[1,1],"matches":136,"added_by_second":19,"added_by_stage":[51,19],"model_calls":317,"total_tokens":985421,"summed_request_seconds":11620.19472721609,"token_pareto":true,"call_pareto":false,"time_pareto":true},{"models":["gemma","qwen4"],"round_limits":[1,1],"matches":136,"added_by_second":36,"added_by_stage":[34,36],"model_calls":334,"total_tokens":1025074,"summed_request_seconds":11761.433091976913,"token_pareto":false,"call_pareto":false,"time_pareto":false},{"models":["qwen4"],"round_limits":[2],"matches":153,"added_by_second":0,"added_by_stage":[87],"model_calls":317,"total_tokens":1027723,"summed_request_seconds":13685.02849602321,"token_pareto":true,"call_pareto":true,"time_pareto":true},{"models":["gemma"],"round_limits":[3],"matches":125,"added_by_second":0,"added_by_stage":[59],"model_calls":463,"total_tokens":1274331,"summed_request_seconds":10470.21068928804,"token_pareto":false,"call_pareto":false,"time_pareto":true},{"models":["qwen4","gemma"],"round_limits":[2,1],"matches":163,"added_by_second":10,"added_by_stage":[87,10],"model_calls":414,"total_tokens":1280915,"summed_request_seconds":15675.221668328246,"token_pareto":true,"call_pareto":false,"time_pareto":true},{"models":["qwen4","gemma"],"round_limits":[1,2],"matches":150,"added_by_second":33,"added_by_stage":[51,33],"model_calls":431,"total_tokens":1297268,"summed_request_seconds":14001.056473331118,"token_pareto":false,"call_pareto":false,"time_pareto":false},{"models":["qwen4"],"round_limits":[3],"matches":173,"added_by_second":0,"added_by_stage":[107],"model_calls":414,"total_tokens":1331463,"summed_request_seconds":17867.29677996837,"token_pareto":true,"call_pareto":true,"time_pareto":true},{"models":["gemma","qwen4"],"round_limits":[1,2],"matches":163,"added_by_second":63,"added_by_stage":[34,63],"model_calls":448,"total_tokens":1365488,"summed_request_seconds":16102.25387966304,"token_pareto":false,"call_pareto":false,"time_pareto":false},{"models":["gemma","qwen4"],"round_limits":[2,1],"matches":150,"added_by_second":29,"added_by_stage":[55,29],"model_calls":463,"total_tokens":1384669,"summed_request_seconds":14279.7579701629,"token_pareto":false,"call_pareto":false,"time_pareto":false},{"models":["qwen4","gemma"],"round_limits":[2,2],"matches":170,"added_by_second":17,"added_by_stage":[87,17],"model_calls":501,"total_tokens":1510425,"summed_request_seconds":17404.780613109266,"token_pareto":false,"call_pareto":false,"time_pareto":true},{"models":["qwen4","gemma"],"round_limits":[3,1],"matches":179,"added_by_second":6,"added_by_stage":[107,6],"model_calls":491,"total_tokens":1533122,"summed_request_seconds":19499.254760879383,"token_pareto":true,"call_pareto":true,"time_pareto":true},{"models":["qwen4","gemma"],"round_limits":[1,3],"matches":152,"added_by_second":35,"added_by_stage":[51,35],"model_calls":531,"total_tokens":1557722,"summed_request_seconds":16083.514984286245,"token_pareto":false,"call_pareto":false,"time_pareto":false},{"models":["gemma","qwen4"],"round_limits":[1,3],"matches":179,"added_by_second":79,"added_by_stage":[34,79],"model_calls":535,"total_tokens":1642907,"summed_request_seconds":20078.07657169213,"token_pareto":false,"call_pareto":false,"time_pareto":false},{"models":["gemma","qwen4"],"round_limits":[2,2],"matches":170,"added_by_second":49,"added_by_stage":[55,49],"model_calls":563,"total_tokens":1687636,"summed_request_seconds":18310.462464535027,"token_pareto":false,"call_pareto":false,"time_pareto":false},{"models":["qwen4","gemma"],"round_limits":[2,3],"matches":171,"added_by_second":18,"added_by_stage":[87,18],"model_calls":581,"total_tokens":1715031,"summed_request_seconds":19096.911815100408,"token_pareto":false,"call_pareto":false,"time_pareto":false},{"models":["qwen4","gemma"],"round_limits":[3,2],"matches":184,"added_by_second":11,"added_by_stage":[107,11],"model_calls":562,"total_tokens":1721790,"summed_request_seconds":21086.86447495842,"token_pareto":true,"call_pareto":true,"time_pareto":true},{"models":["gemma","qwen4"],"round_limits":[3,1],"matches":152,"added_by_second":27,"added_by_stage":[59,27],"model_calls":588,"total_tokens":1725686,"summed_request_seconds":17235.62854229202,"token_pareto":false,"call_pareto":false,"time_pareto":false},{"models":["qwen4","gemma"],"round_limits":[3,3],"matches":184,"added_by_second":11,"added_by_stage":[107,11],"model_calls":628,"total_tokens":1887594,"summed_request_seconds":22437.766460900573,"token_pareto":false,"call_pareto":false,"time_pareto":false},{"models":["gemma","qwen4"],"round_limits":[2,3],"matches":184,"added_by_second":63,"added_by_stage":[55,63],"model_calls":643,"total_tokens":1946369,"summed_request_seconds":22102.749445837137,"token_pareto":false,"call_pareto":false,"time_pareto":false},{"models":["gemma","qwen4"],"round_limits":[3,2],"matches":171,"added_by_second":46,"added_by_stage":[59,46],"model_calls":686,"total_tokens":2023072,"summed_request_seconds":21207.25251055014,"token_pareto":false,"call_pareto":false,"time_pareto":false},{"models":["gemma","qwen4"],"round_limits":[3,3],"matches":184,"added_by_second":59,"added_by_stage":[59,59],"model_calls":765,"total_tokens":2278962,"summed_request_seconds":24974.007074962254,"token_pareto":false,"call_pareto":false,"time_pareto":false}]</script>
     <script>
     if (typeof Chart !== 'undefined') {
       const points = JSON.parse(document.getElementById('stage3-cascade-data').textContent);
       const labels = {qwen4: 'Qwen4', gemma: 'Gemma', mistral5: 'Mistral 5 Nano'};
-      const plotted = points.map(p => ({
-        x: p.total_tokens / 1e6,
-        y: p.matches / 2.5,
-        title: ['Kuna', ...p.models.map((model, i) => labels[model] + ' (' + p.round_limits[i] + ')')].join(' → '),
-        calls: p.model_calls,
-        matches: p.matches,
-        frontier: p.token_pareto,
-      }));
-      new Chart(document.getElementById('chart-stage3-cascades'), {
-        type: 'scatter',
-        data: {datasets: [
-          {label: 'Token Pareto frontier', data: plotted.filter(p => p.frontier), showLine: true,
+      const budgetMetric = document.getElementById('stage3-budget-metric');
+      const measures = {
+        tokens: {axis: 'Reported model tokens (millions)', value: p => p.total_tokens / 1e6, frontier: 'token_pareto'},
+        calls: {axis: 'Model calls', value: p => p.model_calls, frontier: 'call_pareto'},
+        time: {axis: 'Summed request time (hours)', value: p => p.summed_request_seconds / 3600, frontier: 'time_pareto'},
+      };
+      function cascadeDatasets(measure) {
+        const plotted = points.map(p => ({
+          x: measure.value(p),
+          y: p.matches / 2.5,
+          title: ['Kuna', ...p.models.map((model, i) => labels[model] + ' (' + p.round_limits[i] + ')')].join(' → '),
+          calls: p.model_calls,
+          tokens: p.total_tokens,
+          matches: p.matches,
+          frontier: p[measure.frontier],
+        })).sort((a, b) => a.x - b.x || a.y - b.y);
+        return [
+          {label: 'Pareto frontier', data: plotted.filter(p => p.frontier), showLine: true,
             borderColor: '#047857', backgroundColor: '#047857', pointRadius: 5, order: 0},
           {label: 'Other measured budgets', data: plotted.filter(p => !p.frontier),
             borderColor: '#64748b', backgroundColor: '#64748b', pointRadius: 4, order: 1},
-        ]},
+        ];
+      }
+      const cascadeChart = new Chart(document.getElementById('chart-stage3-cascades'), {
+        type: 'scatter',
+        data: {datasets: cascadeDatasets(measures.tokens)},
         options: {
           responsive: true, maintainAspectRatio: false,
           scales: {
@@ -904,9 +921,15 @@
           },
           plugins: {tooltip: {callbacks: {
             label: item => item.raw.title,
-            afterLabel: item => item.raw.matches + '/250 matches · ' + item.raw.calls + ' calls · ' + item.raw.x.toFixed(3) + 'M tokens',
+            afterLabel: item => item.raw.matches + '/250 matches · ' + item.raw.calls + ' calls · ' + item.raw.tokens.toLocaleString() + ' tokens',
           }}},
         },
+      });
+      budgetMetric.addEventListener('change', () => {
+        const measure = measures[budgetMetric.value];
+        cascadeChart.data.datasets = cascadeDatasets(measure);
+        cascadeChart.options.scales.x.title.text = measure.axis;
+        cascadeChart.update();
       });
     }
     </script>
