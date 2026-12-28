@@ -90,5 +90,51 @@
       "total_tokens": 1274331,
       "summed_case_seconds": 10508.175877149013
     }
+  },
+  "mistral5": {
+    "kuna": {
+      "cases": 250,
+      "assembly_matches": 66,
+      "first_match_by_round": {
+        "0": 66
+      },
+      "model_calls": 0,
+      "incomplete_calls": 0,
+      "timed_out_calls": 0,
+      "calls_with_usage": 0,
+      "total_tokens": 0,
+      "summed_case_seconds": 65.55816899120691
+    },
+    "assembly+llm": {
+      "cases": 250,
+      "assembly_matches": 189,
+      "first_match_by_round": {
+        "1": 131,
+        "2": 35,
+        "3": 23
+      },
+      "model_calls": 453,
+      "incomplete_calls": 154,
+      "timed_out_calls": 0,
+      "calls_with_usage": 453,
+      "total_tokens": 1341205,
+      "summed_case_seconds": 20807.571495150245
+    },
+    "kuna+llm": {
+      "cases": 250,
+      "assembly_matches": 210,
+      "first_match_by_round": {
+        "0": 66,
+        "1": 88,
+        "2": 45,
+        "3": 11
+      },
+      "model_calls": 331,
+      "incomplete_calls": 145,
+      "timed_out_calls": 0,
+      "calls_with_usage": 331,
+      "total_tokens": 1061329,
+      "summed_case_seconds": 15814.713652682141
+    }
   }
 }
