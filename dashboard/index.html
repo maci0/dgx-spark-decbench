@@ -834,8 +834,8 @@
       </div>
       <div class="step-card">
         <span class="step-num">STAGE 3 · VERIFIER LOOP</span>
-        <h3>Compiler-Diff Refinement + Qwen3.8 Tie-Breaker</h3>
-        <p>Recompile with GCC, disassemble via <code>objdump</code>, and feed assembly/CFG diffs back to Mistral 5 / Qwen4 until matching. Reserve <strong>Qwen3.8-27B DSpark</strong> (6.0% Byte=1) for stubborn functions.</p>
+        <h3>Compiler feedback with a Kuna baseline</h3>
+        <p>On six synthetic GCC cases, Kuna alone matched <strong>2/6</strong> in 0.51 s. Kuna → Qwen4 matched <strong>3/6</strong> in 7 model calls, versus 1/6 in 12 calls from assembly alone. Gemma added zero matches over Kuna. <a href="https://github.com/maci0/dgx-spark-decbench/blob/main/reports/STAGE3_PILOT.md">Pilot method and results</a></p>
       </div>
     </div>
   </section>

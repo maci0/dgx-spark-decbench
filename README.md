@@ -43,6 +43,8 @@ Empirical complementarity across all 250 functions shows that **cross-family div
 2. **Parallel Heavy Hitters (~6–8h):** Run `Mistral 5 Nano 95B-A7B` (`reasoning_effort="low"`) on `spark1` and `Qwen4-35B-A3B NVFP4` on `spark2` in parallel — jumping to **46.0% Union** (+8.0pp over single best; **46.8% Union / 78.0% compiling** with Gemma-4).
 3. **Verifier-Guided Refinement Loop:** Recompile candidates with GCC, disassemble with `objdump`, and feed compiler errors + assembly diffs back into `Mistral 5 Nano` / `Qwen4` until the diff converges. Use `Qwen3.8-27B Dense (DSpark-7)` (#2 exact `Byte=1` at 6.0%) as a tie-breaker on stubborn functions.
 
+The [Stage 3 pilot](reports/STAGE3_PILOT.md) tests compiler feedback on synthetic fixtures, including whether seeding the model with Kuna output saves model calls.
+
 ## Live & Offline Visual Dashboard
 
 - **GitHub Pages (Live Static Scientific Dashboard):** [https://maci0.github.io/dgx-spark-decbench/](https://maci0.github.io/dgx-spark-decbench/) (built from [docs/index.html](docs/index.html))
