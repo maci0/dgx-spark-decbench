@@ -734,7 +734,7 @@
       across all 250 stripped binaries of the official DecBench sample-set (<strong>3,500 total evaluations</strong>,
       <strong>80.42 active GPU-hours</strong>, continuous 5-second power telemetry).
     </p>
-    <p class="hero-lead"><a href="#stage3-cascades">Stage 3 follow-up</a> · Kuna and live compiler feedback reached <strong>81.2% exact disassembly matches</strong> on 250 benign GCC cases. <a href="#stage4">Spark1 Stage 4</a></p>
+    <p class="hero-lead"><a href="#stage3-cascades">Stage 3 follow-up</a> · Kuna and live compiler feedback reached <strong>81.2% exact disassembly matches</strong> on 250 benign GCC cases. <a href="#stage4">Spark1 Stage 4</a> · <a href="#stage4-paired">Paired Codex follow-up</a></p>
     <div class="meta-strip" id="meta-strip">
       <div class="meta-chip">Tasks: <strong>250 functions / 223 binaries</strong></div>
       <div class="meta-chip">Total Evaluations: <strong id="meta-evals">3,500 / 3,500</strong></div>
@@ -1001,6 +1001,18 @@
       </div>
       <p class="figure-caption"><a href="#leaderboard">Full DecBench leaderboard</a> · <a href="https://github.com/maci0/dgx-spark-decbench/blob/main/scripts/run_spark1_queue.sh">Spark1 queue configuration</a></p>
     </div>
+    <figure class="stage3-chart stage3-round-chart" id="stage4-paired" aria-labelledby="stage4-paired-title">
+      <figcaption id="stage4-paired-title">Stage 4 follow-up · Codex and Mistral on the same 250 benign GCC cases</figcaption>
+      <dl>
+          <div><dt>Codex · 1 round</dt><dd class="stage3-track" aria-hidden="true"><span class="stage3-bar best" style="width:94.0%"></span></dd><dd class="stage3-value">94.0%</dd><dd class="stage3-round-budget">184 calls · 2,456,382 tokens</dd></div>
+          <div><dt>Codex · 2 rounds</dt><dd class="stage3-track" aria-hidden="true"><span class="stage3-bar best" style="width:94.8%"></span></dd><dd class="stage3-value">94.8%</dd><dd class="stage3-round-budget">199 calls · 2,653,881 tokens</dd></div>
+          <div><dt>Codex · 3 rounds</dt><dd class="stage3-track" aria-hidden="true"><span class="stage3-bar best" style="width:95.2%"></span></dd><dd class="stage3-value">95.2%</dd><dd class="stage3-round-budget">212 calls · 2,824,467 tokens</dd></div>
+          <div><dt>Mistral 5 Nano · 1 round</dt><dd class="stage3-track" aria-hidden="true"><span class="stage3-bar marginal" style="width:64.8%"></span></dd><dd class="stage3-value">64.8%</dd><dd class="stage3-round-budget">184 calls · 618,374 tokens</dd></div>
+          <div><dt>Mistral 5 Nano · 2 rounds</dt><dd class="stage3-track" aria-hidden="true"><span class="stage3-bar marginal" style="width:75.6%"></span></dd><dd class="stage3-value">75.6%</dd><dd class="stage3-round-budget">272 calls · 932,734 tokens</dd></div>
+          <div><dt>Mistral 5 Nano · 3 rounds</dt><dd class="stage3-track" aria-hidden="true"><span class="stage3-bar marginal" style="width:79.6%"></span></dd><dd class="stage3-value">79.6%</dd><dd class="stage3-round-budget">333 calls · 1,152,285 tokens</dd></div>
+      </dl>
+      <p class="figure-caption">Both runners started from Kuna and used the same exact-disassembly verifier. Codex matched 238/250 and Mistral matched 199/250 at three rounds. Codex matched all 199 Mistral matches plus 39 more. The runners used different generation limits. <a href="https://github.com/maci0/dgx-spark-decbench/blob/main/reports/STAGE4_CODEX.md">Full paired results</a></p>
+    </figure>
   </section>
 
   <!-- SECTION 3: SCALING, QUANTIZATION CLIFF & ENERGY -->
