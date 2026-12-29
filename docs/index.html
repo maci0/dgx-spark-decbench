@@ -656,6 +656,15 @@
     .kpi-grid, .ablation-grid { grid-template-columns: 1fr; }
     .wrap { padding: 20px 14px 48px; }
   }
+  .stage3-round-chart dl > div {
+    grid-template-columns: minmax(0, 10rem) minmax(0, 1fr) 3rem minmax(0, 12rem);
+  }
+  .stage3-round-budget { color: var(--muted); font-size: 0.8rem; text-align: right; }
+  .stage3-bar.marginal { background: #6d28d9; }
+  @media (max-width: 600px) {
+    .stage3-round-chart dl > div { grid-template-columns: minmax(0, 9rem) minmax(0, 1fr) 2rem; }
+    .stage3-round-budget { grid-column: 2 / -1; }
+  }
   .stage3-handoff-details { margin-top: 16px; }
   .stage3-handoff-details summary { cursor: pointer; font-weight: 600; }
   .stage3-handoff-scroll { overflow-x: auto; }
@@ -725,7 +734,7 @@
       across all 250 stripped binaries of the official DecBench sample-set (<strong>3,500 total evaluations</strong>,
       <strong>80.42 active GPU-hours</strong>, continuous 5-second power telemetry).
     </p>
-    <p class="hero-lead"><a href="#stage3-cascades">Stage 3 follow-up</a> · Kuna and live compiler feedback reached <strong>81.2% exact disassembly matches</strong> on 250 benign GCC cases.</p>
+    <p class="hero-lead"><a href="#stage3-cascades">Stage 3 follow-up</a> · Kuna and live compiler feedback reached <strong>81.2% exact disassembly matches</strong> on 250 benign GCC cases. <a href="#stage4">Spark1 Stage 4</a></p>
     <div class="meta-strip" id="meta-strip">
       <div class="meta-chip">Tasks: <strong>250 functions / 223 binaries</strong></div>
       <div class="meta-chip">Total Evaluations: <strong id="meta-evals">3,500 / 3,500</strong></div>
@@ -876,6 +885,18 @@
           <div><dt>Kuna alone</dt><dd class="stage3-track" aria-hidden="true"><span class="stage3-bar" style="width:26.4%"></span></dd><dd class="stage3-value">26.4%</dd></div>
       </dl>
     </figure>
+    <figure class="stage3-chart stage3-round-chart" aria-labelledby="stage3-round-title">
+      <figcaption id="stage3-round-title">Additional exact matches per live refinement round</figcaption>
+      <dl>
+          <div><dt>Mistral 5 Nano · round 1</dt><dd class="stage3-track" aria-hidden="true"><span class="stage3-bar marginal" style="width:96%"></span></dd><dd class="stage3-value">+96</dd><dd class="stage3-round-budget">184 calls · 618,374 tokens</dd></div>
+          <div><dt>Mistral 5 Nano · round 2</dt><dd class="stage3-track" aria-hidden="true"><span class="stage3-bar marginal" style="width:27%"></span></dd><dd class="stage3-value">+27</dd><dd class="stage3-round-budget">88 calls · 314,360 tokens</dd></div>
+          <div><dt>Mistral 5 Nano · round 3</dt><dd class="stage3-track" aria-hidden="true"><span class="stage3-bar marginal" style="width:10%"></span></dd><dd class="stage3-value">+10</dd><dd class="stage3-round-budget">61 calls · 219,551 tokens</dd></div>
+          <div><dt>Qwen4 · round 1</dt><dd class="stage3-track" aria-hidden="true"><span class="stage3-bar marginal" style="width:3%"></span></dd><dd class="stage3-value">+3</dd><dd class="stage3-round-budget">51 calls · 186,996 tokens</dd></div>
+          <div><dt>Qwen4 · round 2</dt><dd class="stage3-track" aria-hidden="true"><span class="stage3-bar marginal" style="width:0%"></span></dd><dd class="stage3-value">+0</dd><dd class="stage3-round-budget">48 calls · 179,649 tokens</dd></div>
+          <div><dt>Gemma · round 1</dt><dd class="stage3-track" aria-hidden="true"><span class="stage3-bar marginal" style="width:1%"></span></dd><dd class="stage3-value">+1</dd><dd class="stage3-round-budget">48 calls · 129,216 tokens</dd></div>
+      </dl>
+      <p class="figure-caption">Kuna starts at 66 matches. The first two Mistral rounds add 123 for 932,734 tokens. The last three fallback rounds add four for 495,861 tokens.</p>
+    </figure>
     <div class="figure-card" id="stage3-cascades">
       <div class="figure-top">
         <div>
@@ -966,6 +987,20 @@
       });
     }
     </script>
+    <div class="figure-card" id="stage4">
+      <h3 class="figure-title">Spark1 queue · Stage 4 Mistral 5 Nano</h3>
+      <p>Stage 4 of the original Spark1 queue evaluated Mistral 5 Nano MXFP4 directly on the official DecBench sample set. Mistral led the 14 local arms. The Codex reference scored higher on Union and exact byte match.</p>
+      <div class="stage3-handoff-scroll">
+        <table class="stage3-handoff-table">
+          <thead><tr><th scope="col">Official DecBench run</th><th scope="col">Union</th><th scope="col">GED = 0</th><th scope="col">Type = 1</th><th scope="col">Byte = 1</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Mistral 5 Nano MXFP4</th><td>38.0%</td><td>34.0%</td><td>8.4%</td><td>8.0%</td></tr>
+            <tr><th scope="row">Codex reference</th><td>70.0%</td><td>52.8%</td><td>49.6%</td><td>13.2%</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="figure-caption"><a href="#leaderboard">Full DecBench leaderboard</a> · <a href="https://github.com/maci0/dgx-spark-decbench/blob/main/scripts/run_spark1_queue.sh">Spark1 queue configuration</a></p>
+    </div>
   </section>
 
   <!-- SECTION 3: SCALING, QUANTIZATION CLIFF & ENERGY -->

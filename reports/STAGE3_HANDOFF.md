@@ -16,3 +16,8 @@ Kuna alone matched 66/250 (26.4%). Three Mistral 5 Nano rounds raised the live r
 The best independent-attempt replay reached 217/250 (86.8%). The live run used fresh model generations and handed the latest compilable candidate to each fallback. Both protocols used the same benign fixtures and verifier. Codex's official DecBench Union score comes from a separate corpus and metric.
 
 [Interactive report](https://maci0.github.io/dgx-spark-decbench/#stage3-cascades) · [Machine-readable handoff summary](stage3/handoff-summary.json)
+
+
+### Spark1 queue Stage 4
+
+The original Spark1 queue calls its standalone Mistral 5 Nano MXFP4 DecBench arm Stage 4. That run led the local arms at 38.0% Union and scored 8.0% exact byte match. The official Codex reference scored 70.0% Union and 13.2% exact byte match on DecBench. The live handoff above uses the separate benign GCC corpus. [Spark1 queue configuration](../scripts/run_spark1_queue.sh#L55)
