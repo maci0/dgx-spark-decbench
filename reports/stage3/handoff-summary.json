@@ -1,0 +1,88 @@
+[
+  {
+    "models": [
+      "mistral5"
+    ],
+    "round_limits": [
+      1
+    ],
+    "matches": 162,
+    "model_calls": 184,
+    "total_tokens": 618374,
+    "calls_with_usage": 184,
+    "summed_request_seconds": 9009.6
+  },
+  {
+    "models": [
+      "mistral5"
+    ],
+    "round_limits": [
+      2
+    ],
+    "matches": 189,
+    "model_calls": 272,
+    "total_tokens": 932734,
+    "calls_with_usage": 272,
+    "summed_request_seconds": 14180.8
+  },
+  {
+    "models": [
+      "mistral5"
+    ],
+    "round_limits": [
+      3
+    ],
+    "matches": 199,
+    "model_calls": 333,
+    "total_tokens": 1152285,
+    "calls_with_usage": 333,
+    "summed_request_seconds": 17917.3
+  },
+  {
+    "models": [
+      "mistral5",
+      "qwen4"
+    ],
+    "round_limits": [
+      3,
+      1
+    ],
+    "matches": 202,
+    "model_calls": 384,
+    "total_tokens": 1339281,
+    "calls_with_usage": 384,
+    "summed_request_seconds": 21122.0
+  },
+  {
+    "models": [
+      "mistral5",
+      "qwen4"
+    ],
+    "round_limits": [
+      3,
+      2
+    ],
+    "matches": 202,
+    "model_calls": 432,
+    "total_tokens": 1518930,
+    "calls_with_usage": 432,
+    "summed_request_seconds": 24171.9
+  },
+  {
+    "models": [
+      "mistral5",
+      "qwen4",
+      "gemma"
+    ],
+    "round_limits": [
+      3,
+      2,
+      1
+    ],
+    "matches": 203,
+    "model_calls": 480,
+    "total_tokens": 1648146,
+    "calls_with_usage": 480,
+    "summed_request_seconds": 25366.9
+  }
+]
